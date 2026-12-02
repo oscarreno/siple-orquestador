@@ -24,7 +24,7 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 20. Si la clave ya se ocupó, se usa la siguiente disponible.
 21. Sí puede haber espacios distintos y combinar sesiones presenciales y virtuales.
 22. Intercambio no, porque el grupo no tiene espacio previo. El usuario añadió «Solo administradores»; falta confirmar si se refiere tanto a asignación manual como a empalme.
-23. `BLOQUEO` sí cuenta como espacio; `POR ASIGNAR` no. También pueden usar `EN LINEA` y `VIDEOCONFERENCIA`. Los administradores pueden todo, siempre.
+23. Para enlaces, `BLOQUEO` sí cuenta como espacio; `POR ASIGNAR` no. Se permiten `EN LINEA` y `VIDEOCONFERENCIA`. Un administrador sí puede dar de alta con `POR ASIGNAR`.
 24. Si el espacio se ocupó antes de guardar, mostrar un aviso con confirmación de lectura. El aviso es informativo: no detiene ni cancela el guardado por ocupación del espacio. Aclarado por Oscar el 2026-12-02.
 25. No enviar notificación ni correo; ante la pregunta conjunta sobre motivo, el usuario respondió «No, nada».
 26. Después de guardar, cerrar la pantalla.
@@ -35,6 +35,14 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 - Primera prioridad: plantilla completa en salón; para esta regla, `VIDEOCONFERENCIA` cuenta como salón. Segunda prioridad: plantilla completa en un espacio distinto al salón, por ejemplo laboratorio. Entre plantillas completas del mismo tipo de espacio en el ejemplo discutido, manda la que ocurre primero en el horario.
 - Lunes, miércoles y jueves de 13:00 a 15:00: lunes y jueves completan H; el miércoles no altera la letra. Lunes, miércoles y viernes de 09:00 a 11:00: lunes y miércoles completan D; el viernes es C2 y no completa C. Martes y jueves de 09:00 a 13:00: se completan E y G; manda E por ocurrir primero.
 - Martes y viernes de 13:00 a 15:00 en salón completan I. Una sesión adicional en laboratorio no cambia la letra. Aunque lunes y jueves de 13:00 a 15:00 completen H en laboratorio, manda I por estar completa en salón.
+
+## Espacios y horas: aclaraciones del 2026-12-02
+
+Las siguientes restricciones operativas son para **enlaces**. Los administradores pueden pasar por alto estas restricciones del alta; no se repite la excepción para cada caso.
+
+- El enlace no puede cambiar la clave ni el sufijo de horario. Puede combinar tipos de espacio, como salón y videoconferencia, si las sesiones seleccionadas corresponden a las plantillas del catálogo. Lunes y jueves a las 09:00 no son una misma plantilla válida.
+- El total para el enlace debe coincidir exactamente con las horas semanales del catálogo de la materia: por ejemplo, una materia de cuatro horas requiere cuatro horas, ni más ni menos.
+- `BLOQUEO` cuenta como espacio válido, pero aporta cero horas. `EN LINEA` no tiene una duración computable fija: una sola sesión en línea puede cubrir la totalidad de horas requeridas por la materia (por ejemplo, una, cinco u ocho horas).
 
 ## Precisiones aún abiertas
 
