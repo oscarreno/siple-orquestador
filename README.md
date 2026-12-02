@@ -24,6 +24,16 @@ El [plan de modernización selectiva](docs/proyectos/modernizacion-siple-1/plan-
 3. Implementar los cambios seleccionados en Front y Back, manteniendo sus responsabilidades y versiones del contrato alineadas.
 4. Registrar en la documentación del proyecto las decisiones, los comandos ejecutados, sus resultados y las validaciones que queden pendientes.
 
+## Cómo continuar entre Jensen y Codex
+
+Este flujo aplica solo a SIPLE. Los repositorios oficiales son `oscarreno/siple-orquestador`, `oscarreno/siple-front` (sin año ni sufijo) y `oscarreno/siple-backTS`. Jensen consulta y trabaja únicamente en esos tres. Si falta una fuente, lo indica antes de buscar en otro lugar.
+
+- **Punto de partida.** Oscar puede continuar por voz o texto con Jensen, o escribirle al agente de Codex en el hilo de Orquestador. No necesita mantener dos conversaciones en paralelo. Basta con indicar el tema, por ejemplo: «Sigamos con SIPLE, alta de grupos».
+- **Contexto compartido.** Orquestador es la referencia común: revisar primero la documentación vigente del tema en `docs/proyectos/`. Si el avance solo está en un chat o en una copia local, usar un relevo breve. No se presupone acceso al otro hilo ni a los cambios que aún no están en GitHub.
+- **Relevo en ambos sentidos.** Al cambiar de un lugar a otro, pasar el objetivo, lo ya decidido, lo pendiente, el siguiente paso y las pruebas realmente ejecutadas. Incluir rama o commit solo si ayuda a ubicar el trabajo. No hace falta crear un commit solo para pasar una nota.
+- **Quién hace qué.** Jensen puede retomar el descubrimiento, ordenar preguntas y coordinar decisiones entre Front y Back. Si el siguiente paso exige el entorno local, Codex continúa ahí con el relevo y devuelve los resultados. Cuando se cierre una decisión que afecte a ambos repositorios, actualizar la documentación del tema en Orquestador.
+- **No adelantarse.** Separar decisiones aprobadas, propuestas, hallazgos y preguntas pendientes. No asumir reglas ni pasar de descubrimiento a implementación sin confirmar el alcance. Distinguir lo probado de lo pendiente y verificar el entorno antes de cualquier prueba con datos.
+
 ## Validación
 
 Este repositorio no contiene una aplicación ni una suite de pruebas propia. Para cambios de documentación, revisar enlaces y ejecutar:
