@@ -17,7 +17,7 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 13. Los administradores parten de las mismas reglas iniciales y pueden modificar los cupos a voluntad. Para ambos perfiles se aplican las validaciones de la sección Cupos de la edición de grupos, incluyendo las relaciones entre cupo de grupo, reingreso y complementarios.
 14. Los cupos se recalculan al momento de cambiar el espacio.
 15. La clave se genera automáticamente y se verifica al guardar; solo un administrador puede modificarla.
-16. Si la base está vacía o termina en letra, se notifica porque constituye un error.
+16. Una base vacía se notifica como error. Si la base termina en letra, se conserva tal cual y se añade el sufijo de horario, sin aviso ni error. Por ejemplo, base `RRR` y letra `E` dan `RRRE`. Oscar corrigió la regla para bases terminadas en letra el 2026-12-02.
 17. El usuario solicita un ejemplo antes de responder.
 18. El usuario indicó: «Según el código SIPLE 1, se calcula la plantilla completa, la primera plantilla completa en salón para definir la letra. Esto es dos sesiones en salón en una sola plantilla».
 19. Se conserva `LN` para grupos totalmente en línea. Los grupos combinados definen su nomenclatura con la sesión presencial.
