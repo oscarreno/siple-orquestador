@@ -33,6 +33,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 - Para enlaces hace falta un espacio válido. `BLOQUEO` sí cuenta y `POR ASIGNAR` no. Se permiten `EN LINEA` y `VIDEOCONFERENCIA`.
 - Los enlaces pueden combinar distintos espacios, incluidas sesiones presenciales y virtuales, si el horario corresponde a las plantillas del catálogo. Lunes y jueves a las 09:00 no forman una plantilla válida. No pueden editar la clave ni el sufijo.
 - Para enlaces, el total debe coincidir con las horas semanales de la materia. `BLOQUEO` aporta cero horas. `VIDEOCONFERENCIA` es síncrona y computa sus horas exactas. `EN LINEA` es asíncrona, no tiene una duración computable fija y puede cubrir por sí sola todas las horas necesarias. Véanse las [respuestas funcionales](respuestas-funcionales.md).
+- Para enlaces, el campo `cupo máximo` tiene tope de 24 y baja si la capacidad menor es inferior. Ejemplos: un salón de 30 da máximo 24; salones de 24 y 18 dan máximo 18.
 - La capacidad menor de los espacios determina el cupo general de grupo y el reingreso. Por defecto, primer ingreso y complementarios son cero. Si el grupo es de tipo complementaria, cupo de grupo, reingreso y área complementaria toman el cupo del espacio.
 - Para espacios virtuales o sin capacidad física se indicó un valor predeterminado de 24. Los cupos se recalculan al momento de cambiar el espacio.
 - Los administradores parten de esas mismas reglas iniciales y pueden modificar los valores; los cupos de los enlaces son fijos según el espacio. Para ambos se aplican las validaciones existentes de la sección Cupos de edición, incluidas las relaciones entre cupos.
@@ -69,7 +70,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 
 ## 5. Precisiones pendientes antes del plan
 
-1. **Cupo máximo.** Confirmar si el campo separado `cupo máximo` recibe inicialmente la misma capacidad que el cupo general. La respuesta sobre cupos no lo menciona expresamente.
+1. **Relación entre cupos.** Confirmar si el tope de 24 del campo `cupo máximo` también limita el cupo general y el de reingreso.
 2. **Manual y empalme.** Confirmar si «Solo administradores» aplica a ambas opciones durante el alta y precisar las condiciones operativas correspondientes.
 3. **Casos de nomenclatura.** Aclarar el comportamiento de horarios sin ninguna plantilla completa, plantillas que mezclan tipos de espacio, empates no resueltos y los espacios virtuales considerados para `LN` y cualquier excepción adicional. La regla de la primera plantilla completa expresada por el usuario es la referencia funcional; no reemplazarla con una interpretación de la función antigua.
 4. **Planes iniciales.** Precisar cómo asignar las materias y cupos de los planes del mismo nivel al crear, y cómo conservar lo ya capturado si se cambia la materia, sin presuponer que los rellenos existentes son equivalentes.
