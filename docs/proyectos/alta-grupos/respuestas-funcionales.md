@@ -25,7 +25,7 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 21. Sí puede haber espacios distintos y combinar sesiones presenciales y virtuales.
 22. Intercambio no, porque el grupo no tiene espacio previo. El usuario añadió «Solo administradores»; falta confirmar si se refiere tanto a asignación manual como a empalme.
 23. `BLOQUEO` sí cuenta como espacio; `POR ASIGNAR` no. También pueden usar `EN LINEA` y `VIDEOCONFERENCIA`. Los administradores pueden todo, siempre.
-24. Si un espacio deja de estar disponible antes de guardar, avisar y permitir guardar de todos modos. Confirmado por Oscar el 2026-12-02.
+24. Si un espacio deja de estar disponible antes de guardar, mostrar un aviso y requerir confirmación de lectura antes de continuar. Tras la confirmación, permitir guardar de todos modos. Confirmado por Oscar el 2026-12-02.
 25. No enviar notificación ni correo; ante la pregunta conjunta sobre motivo, el usuario respondió «No, nada».
 26. Después de guardar, cerrar la pantalla.
 
