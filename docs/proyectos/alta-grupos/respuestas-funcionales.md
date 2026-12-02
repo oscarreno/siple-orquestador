@@ -11,7 +11,7 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 7. Valores iniciales: idioma español, tipo reingreso y liberable sí.
 8. Planes: todos los del mismo nivel educativo. Mensajes: ninguno.
 9. Se puede asignar más de una materia; la primera que se agrega es la principal.
-10. La capacidad del espacio menor se asigna al cupo de grupo general y al reingreso; primer ingreso y complementarios son cero. Para un grupo de tipo complementaria, cupo de grupo, reingreso y área complementaria tendrán el cupo del espacio.
+10. La capacidad del espacio menor, bajo el tope indicado en la aclaración de cupos, se usa para el cupo general y el valor inicial de reingreso; primer ingreso y complementarios son cero. Para un grupo de tipo complementaria, cupo de grupo, reingreso y área complementaria tendrán el cupo del espacio.
 11. Entre espacios de distinta capacidad se usa la menor.
 12. Para espacios virtuales o sin capacidad física, por defecto 24.
 13. Los administradores parten de las mismas reglas iniciales y pueden modificar los cupos a voluntad. Para ambos perfiles se aplican las validaciones de la sección Cupos de la edición de grupos, incluyendo las relaciones entre cupo de grupo, reingreso y complementarios.
@@ -48,11 +48,12 @@ Las siguientes restricciones operativas son para **enlaces**. Los administradore
 
 Para enlaces, el campo `cupo máximo` tiene tope de 24 y baja si la capacidad menor es inferior. Ejemplos: un salón de 30 da máximo 24; salones de 24 y 18 dan máximo 18.
 
+El cupo general abre en 24 y se ajusta conforme se definen o cambian los espacios. Para enlaces, un salón de 30 deja el general en 24; con salones de 24 y 18 se ajusta a 18.
+
 El cupo de reingreso nunca excede el cupo máximo. Solo puede ser menor que el máximo si reingreso más primer ingreso es igual o mayor al cupo general del grupo. El cupo de área complementaria nunca excede el cupo de reingreso. El cupo de primer ingreso nunca excede el cupo general del grupo.
 
 ## Precisiones aún abiertas
 
-- Precisar el valor inicial del cupo general cuando el espacio menor tiene capacidad superior a 24; el campo máximo y las relaciones de reingreso y área complementaria ya están definidos.
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
 - Precisar qué sucede cuando no se completa ninguna plantilla, cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.
 - La función `getGrupoHorarioBaseGrupo()` de SIPLE 1 inspeccionada cuenta las letras de las plantillas y usa el día menor como preferencia; no encontramos en esa función una comprobación explícita de dos sesiones presenciales. La regla funcional expresada por el usuario debe respetarse; se requiere examinar si otra parte de SIPLE 1 realiza esa selección antes de llamar a la función.
