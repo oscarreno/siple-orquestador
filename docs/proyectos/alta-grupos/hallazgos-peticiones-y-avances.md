@@ -35,7 +35,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 - Para espacios virtuales o sin capacidad física se indicó un valor predeterminado de 24. Los cupos se recalculan al momento de cambiar el espacio.
 - Los administradores parten de esas mismas reglas iniciales y pueden modificar los valores; los cupos de los enlaces son fijos según el espacio. Para ambos se aplican las validaciones existentes de la sección Cupos de edición, incluidas las relaciones entre cupos.
 - Durante el alta no se ofrece intercambio, ya que el grupo no tiene espacio anterior. La frase «Solo administradores» asociada a la pregunta sobre asignación manual y empalme requiere precisión sobre su alcance.
-- Si un espacio deja de estar disponible antes de guardar, el usuario indicó «Solo notificar»; falta precisar si el guardado continúa.
+- Si un espacio deja de estar disponible antes de guardar, SIPLE avisa y permite guardar de todos modos. Es un aviso no bloqueante, no una excepción a las demás reglas de validación. Confirmado por Oscar el 2026-12-02.
 
 ### Clave, modalidad y finalización
 
@@ -70,10 +70,9 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 1. **Orden de la plantilla completa.** Si hay dos plantillas completas en salón, ambas con sesiones lunes y miércoles, ¿«primera» significa la primera capturada o la de inicio más temprano? Ejemplo: se captura primero una plantilla de 11:00–13:00 y después otra de 9:00–11:00.
 2. **Cupo máximo.** Confirmar si el campo separado `cupo máximo` recibe inicialmente la misma capacidad que el cupo general. La respuesta sobre cupos no lo menciona expresamente.
 3. **Manual y empalme.** Confirmar si «Solo administradores» aplica a ambas opciones durante el alta y precisar las condiciones operativas correspondientes.
-4. **Disponibilidad al guardar.** Precisar si «solo notificar» ante un espacio que dejó de estar disponible permite guardar o detiene el alta.
-5. **Casos de nomenclatura.** Aclarar el comportamiento de horarios sin una plantilla completa en salón, el orden en empates, los espacios virtuales considerados para `LN` y cualquier excepción adicional. La regla de la primera plantilla completa expresada por el usuario es la referencia funcional; no reemplazarla con una interpretación de la función antigua.
-6. **Planes iniciales.** Precisar cómo asignar las materias y cupos de los planes del mismo nivel al crear, y cómo conservar lo ya capturado si se cambia la materia, sin presuponer que los rellenos existentes son equivalentes.
-7. **Reglas y datos adicionales.** Precisar los campos generales no mencionados, restricciones por materia/período/origen no contestadas expresamente, capacidad predeterminada cuando se mezclan espacios físicos y virtuales, y significado de los espacios especiales para cada perfil.
-8. **Contrato, permisos y persistencia.** Analizar por origen las operaciones realmente disponibles, las validaciones y la recuperación ante fallas antes de proponer un diseño; acordar cualquier regla funcional que no haya sido confirmada.
+4. **Casos de nomenclatura.** Aclarar el comportamiento de horarios sin una plantilla completa en salón, el orden en empates, los espacios virtuales considerados para `LN` y cualquier excepción adicional. La regla de la primera plantilla completa expresada por el usuario es la referencia funcional; no reemplazarla con una interpretación de la función antigua.
+5. **Planes iniciales.** Precisar cómo asignar las materias y cupos de los planes del mismo nivel al crear, y cómo conservar lo ya capturado si se cambia la materia, sin presuponer que los rellenos existentes son equivalentes.
+6. **Reglas y datos adicionales.** Precisar los campos generales no mencionados, restricciones por materia/período/origen no contestadas expresamente, capacidad predeterminada cuando se mezclan espacios físicos y virtuales, y significado de los espacios especiales para cada perfil.
+7. **Contrato, permisos y persistencia.** Analizar por origen las operaciones realmente disponibles, las validaciones y la recuperación ante fallas antes de proponer un diseño; acordar cualquier regla funcional que no haya sido confirmada.
 
-Las preguntas son temas de descubrimiento, no decisiones ni tareas de implementación ya aprobadas. Las respuestas se documentarán antes de preparar el plan.
+Las preguntas son temas de descubrimiento, no decisiones ni tareas de implementación ya aprobadas. Aclarar con Oscar una pregunta a la vez, sin cambiar de tema antes de resolver la actual. Registrar cada respuesta y su alcance en [respuestas funcionales](respuestas-funcionales.md), y actualizar esta síntesis para que Jensen y el Orquestador retomen desde la misma versión. No dar por cerrada la especificación ni preparar el plan hasta resolver todas las decisiones y verificaciones necesarias.
