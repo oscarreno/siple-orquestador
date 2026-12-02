@@ -35,7 +35,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 - Para espacios virtuales o sin capacidad física se indicó un valor predeterminado de 24. Los cupos se recalculan al momento de cambiar el espacio.
 - Los administradores parten de esas mismas reglas iniciales y pueden modificar los valores; los cupos de los enlaces son fijos según el espacio. Para ambos se aplican las validaciones existentes de la sección Cupos de edición, incluidas las relaciones entre cupos.
 - Durante el alta no se ofrece intercambio, ya que el grupo no tiene espacio anterior. La frase «Solo administradores» asociada a la pregunta sobre asignación manual y empalme requiere precisión sobre su alcance.
-- Si un espacio deja de estar disponible antes de guardar, SIPLE avisa y permite guardar de todos modos. Es un aviso no bloqueante, no una excepción a las demás reglas de validación. Confirmado por Oscar el 2026-12-02.
+- Si un espacio deja de estar disponible antes de guardar, SIPLE muestra un aviso y requiere confirmación de lectura antes de continuar. Tras la confirmación, permite guardar de todos modos. La falta de disponibilidad no impide el alta una vez confirmado el aviso; las demás validaciones se mantienen. Confirmado por Oscar el 2026-12-02.
 
 ### Clave, modalidad y finalización
 
