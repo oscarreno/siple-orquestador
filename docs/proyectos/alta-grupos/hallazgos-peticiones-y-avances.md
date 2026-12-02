@@ -40,7 +40,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 ### Clave, modalidad y finalización
 
 - La clave se genera automáticamente a partir de la base de grupo de la materia y la letra del horario, y se verifica al guardar. Solo el administrador puede modificarla. Si ya está ocupada, se utiliza la siguiente clave disponible.
-- Una base vacía o terminada en letra constituye un error y debe notificarse.
+- Una base vacía constituye un error y se notifica. Una base terminada en letra es válida: se conserva tal cual y se añade el sufijo sin aviso ni error. Ejemplo: `RRR` + `E` = `RRRE`.
 - Se evalúa el horario final: el orden de captura no importa. La plantilla puede estar completa aunque el grupo tenga sesiones adicionales o un tramo continuo cubra dos bloques. Primero se busca una plantilla completa en salón (`VIDEOCONFERENCIA` cuenta como salón para esta regla). Si no hay, se busca una completa en otro tipo de espacio, como laboratorio. Entre las plantillas completas de la misma prioridad discutidas, manda la primera que ocurre en el horario. Los ejemplos H, D, E frente a G e I frente a H quedan en [respuestas funcionales](respuestas-funcionales.md). En grupos combinados se usa la parte presencial; en grupos totalmente en línea se conserva `LN`.
 - Después de guardar se cierra la pantalla. La respuesta a la pregunta sobre correo, notificación y motivo fue «No, nada».
 
