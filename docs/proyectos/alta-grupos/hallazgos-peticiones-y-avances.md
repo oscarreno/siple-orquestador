@@ -12,7 +12,7 @@ El primer punto de entrada será un botón flotante en **Grupos por materia**, e
 
 [Captura de referencia: Agregar Grupos en SIPLE 1](referencias/agregar-grupos-siple-1.png).
 
-La pantalla de referencia concentra materia, clave, datos generales, cupos, planes, notas, búsqueda de espacios, cuadrícula de ocupación y sesiones seleccionadas. El usuario pidió replicar su funcionamiento aprovechando lo ya construido en Web. No se asigna profesor durante esta alta.
+La pantalla de referencia concentra en una sola vista la clave, los datos generales, los cupos, la búsqueda de horarios por plantilla, la cuadrícula de ocupación y la tabla de horarios y espacios seleccionados, con accesos directos a materia (incluida la opción de agregar otras), planes y notas. Se quiere la misma agilidad aprovechando lo que ya existe en Web. Aunque la pantalla de referencia también permite editar, el alcance actual es únicamente crear grupos nuevos. No se asigna profesor durante esta alta.
 
 ## 2. Reglas funcionales confirmadas
 
@@ -32,6 +32,21 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 - Valores iniciales confirmados: idioma español, tipo reingreso y liberable sí.
 - Todas las materias comparten una sola lista inicial de planes del nivel educativo. Se reutilizan las reglas de relación materia–plan de Edición de grupos. Si una secundaria es `SP` para un plan, esa secundaria es la materia asociada con ese plan. Mensajes iniciales: ninguno.
 
+### Planes, notas y estado Revisado
+
+- Todos los planes de la lista inicial del mismo nivel académico aparecen seleccionados por defecto, sin selección manual. Se conservan las reglas de Edición de grupos: secundaria `SP` como materia relacionada para el plan que corresponda y valor `-1` cuando el plan no esté definido.
+- El acceso directo a Notas abre el editor que ya existe en Edición de grupos. Las notas empiezan vacías y permanecen en el borrador hasta guardar el grupo.
+- El control Revisado corresponde solo a grupos de origen MSSQL. En el alta se conserva el estado en el borrador, sin intentar escribirlo sobre un grupo que aún no existe. En Oracle no existe ese campo y no se muestra.
+
+### Buscar, agregar y quitar horarios y espacios
+
+1. Primero se preselecciona el horario en el componente de búsqueda por plantillas. Con «Par» activo, al marcar el lunes de 09:00 a 11:00 de la plantilla D se marca también el miércoles de 09:00 a 11:00.
+2. Al pulsar «Filtrar» aparecen los espacios disponibles. La cuadrícula de ocupación empieza vacía y solo muestra la ocupación cuando se selecciona un espacio en la lista. Se reutiliza `plantilla-horarios` para visualizarla, sin agregarle funcionalidad nueva por ahora.
+3. «Agregar espacio seleccionado» o un doble clic sobre el espacio de la lista agrega al borrador las sesiones preseleccionadas. En el ejemplo de D, agrega lunes y miércoles de 09:00 a 11:00 en ese mismo espacio. Un clic sencillo solo selecciona el espacio y muestra su ocupación.
+4. Con «Par» desactivado se puede buscar y agregar cada sesión por separado, incluso en espacios distintos. Para un enlace, cada sesión debe corresponder a los días y horas de su plantilla: en D, lunes en salón y miércoles en videoconferencia, ambos de 09:00 a 11:00, es válido; sustituir miércoles por jueves no lo es. El administrador no está limitado a las plantillas.
+5. El enlace puede consultar la ocupación de un espacio ya ocupado para el horario que busca, pero no agregarlo. Es distinto de una ocupación sobrevenida después de elegirlo: se avisa con confirmación de lectura y el aviso no detiene el guardado.
+6. «Borrar renglón» quita solo esa sesión, aunque se haya agregado en par. «Limpiar tabla» quita todos los horarios y espacios seleccionados, pero conserva la materia, los planes y las notas del borrador.
+
 ### Cupos y espacios
 
 - Las restricciones siguientes son para **enlaces**. Los administradores pueden pasar por alto estas restricciones del alta; por ejemplo, pueden crear con `POR ASIGNAR`.
@@ -41,7 +56,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 - Para enlaces, el campo `cupo máximo` tiene tope de 24 y baja si la capacidad menor es inferior. Ejemplos: un salón de 30 da máximo 24; salones de 24 y 18 dan máximo 18.
 - El cupo de reingreso nunca excede el cupo máximo. Solo puede ser menor que el máximo si reingreso más primer ingreso es igual o mayor al cupo general del grupo. El cupo de área complementaria nunca excede el cupo de reingreso. El cupo de primer ingreso nunca excede el cupo general del grupo.
 - El cupo general abre en 24 y se ajusta conforme se definen o cambian los espacios. Para enlaces, un salón de 30 deja el general en 24; con salones de 24 y 18 se ajusta a 18. El cupo de reingreso parte de ese mismo cálculo. Por defecto, primer ingreso y complementarios son cero. Si el grupo es de tipo complementaria, cupo de grupo, reingreso y área complementaria toman el cupo del espacio.
-- Para espacios virtuales o sin capacidad física se indicó un valor predeterminado de 24. Los cupos se recalculan al momento de cambiar el espacio.
+- Para espacios virtuales o sin capacidad física se indicó un valor predeterminado de 24. El cambio de espacio da lugar al recálculo de cupos. Se conserva «Ajustar cupos al espacio»; su estado inicial y el efecto exacto al desactivarla siguen por confirmar.
 - Los administradores parten de esas mismas reglas iniciales y pueden modificar los valores; los cupos de los enlaces son fijos según el espacio. Para ambos se aplican las validaciones existentes de la sección Cupos de edición, incluidas las relaciones entre cupos.
 - Durante el alta no se ofrece intercambio, ya que el grupo no tiene espacio anterior. La frase «Solo administradores» asociada a la pregunta sobre asignación manual y empalme requiere precisión sobre su alcance.
 - Si el espacio se ocupó antes de guardar, SIPLE muestra un aviso con confirmación de lectura. El aviso no detiene ni cancela el guardado por ocupación del espacio. Aclarado por Oscar el 2026-12-02.
@@ -66,7 +81,8 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 | Horarios y espacios | Existen `editar-espacios` y `plantilla-horarios`; la búsqueda actual de edición parte de un grupo existente. | Analizar la adaptación de la búsqueda, las sesiones y la validación para un grupo nuevo, reutilizando el comportamiento común. |
 | Nomenclatura | `Siple2/Clases/Grupos.cs`, `getGrupoHorarioBaseGrupo()`, identifica letras a partir de plantillas, cuenta sus apariciones y usa el primer día como preferencia. Devuelve `LN` para el tipo totalmente en línea. | La función inspeccionada no contiene una comprobación explícita de dos sesiones presenciales. Investigar si otra parte de SIPLE 1 selecciona previamente la plantilla completa. No sustituir con esta función la prioridad y el orden cronológico ya confirmados por Oscar. La tabla de equivalencias observada está en el [borrador](especificacion-borrador.md). |
 | Persistencia MSSQL | La ruta agregada existente puede insertar o actualizar según la clave. | El diseño del alta debe evitar tratar una colisión como autorización para modificar un grupo existente. El mecanismo concreto aún no está definido. |
-| Persistencia Oracle | La ruta agregada moderna de edición presupone un grupo existente; hay código y procedimientos de alta que aún deben estudiarse para el nuevo flujo. | Identificar operaciones disponibles, comportamiento, relectura y manejo de errores antes de definir el contrato. No dar por probada una transacción integral. |
+| Estado Revisado | El componente `revisado` de Front opera con el período y la clave de un grupo existente. | En el alta MSSQL, mantener el estado en el borrador y no invocar la actualización de edición para un grupo aún inexistente. No aplica a Oracle. |
+| Persistencia Oracle | La ruta moderna de edición presupone un grupo existente. En SIPLE 1 se observó un camino de alta: obtiene el identificador Oracle al crear el grupo y después registra los horarios y las relaciones materia–plan mediante llamadas separadas. La lectura fue únicamente de código. | Verificar vigencia, relectura, manejo de fallas y qué se conserva si falla una llamada posterior. No se ejecutó Oracle ni se comprobó atomicidad. |
 | Vista y editor de planes | La vista inicial y el editor de grupos existentes pueden construir listas distintas. | Para el alta usar una sola lista inicial del nivel y las reglas de relación materia–plan de Edición de grupos; verificar qué componentes reutilizar. |
 
 ## 4. Trabajo avanzado y estado
@@ -85,4 +101,6 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 4. **Reglas y datos adicionales.** Precisar los campos generales no mencionados, restricciones por materia/período/origen no contestadas expresamente, capacidad predeterminada cuando se mezclan espacios físicos y virtuales, y significado de los espacios especiales para cada perfil.
 5. **Contrato, permisos y persistencia.** Analizar por origen las operaciones realmente disponibles, las validaciones y la recuperación ante fallas antes de proponer un diseño; acordar cualquier regla funcional que no haya sido confirmada.
 
-Las preguntas son temas de descubrimiento, no decisiones ni tareas de implementación ya aprobadas. Recorrer el flujo en orden, un punto a la vez. Al terminar cada punto, preguntar «¿Okey?» y esperar el sí explícito de Oscar antes de avanzar. Registrar cada respuesta y su alcance en [respuestas funcionales](respuestas-funcionales.md), y actualizar esta síntesis para que Jensen y el Orquestador retomen desde la misma versión. Agrupar varios acuerdos relacionados en un solo commit documental por bloque. No dar por cerrada la especificación ni preparar el plan hasta resolver todas las decisiones y verificaciones necesarias.
+6. **Controles del borrador.** Se conserva «Ajustar cupos al espacio». El siguiente punto del recorrido es confirmar su estado inicial y el efecto al desactivarla. Para MSSQL todavía queda precisar el estado inicial de Revisado y si se alterna antes de guardar.
+
+Las preguntas son temas de descubrimiento, no decisiones ni tareas de implementación ya aprobadas. Recorrer el flujo en orden, un punto a la vez. Al terminar cada punto, preguntar «¿Okey?» y esperar el sí explícito de Oscar antes de avanzar. Registrar cada respuesta y su alcance en [respuestas funcionales](respuestas-funcionales.md), y actualizar esta síntesis para que Jensen y el Orquestador retomen desde la misma versión. Agrupar varios acuerdos relacionados en un solo commit documental por bloque, únicamente cuando Oscar lo solicite explícitamente. No dar por cerrada la especificación ni preparar el plan hasta resolver todas las decisiones y verificaciones necesarias.

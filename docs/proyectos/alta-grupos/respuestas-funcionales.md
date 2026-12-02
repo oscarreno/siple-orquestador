@@ -15,7 +15,7 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 11. Entre espacios de distinta capacidad se usa la menor.
 12. Para espacios virtuales o sin capacidad física, por defecto 24.
 13. Los administradores parten de las mismas reglas iniciales y pueden modificar los cupos a voluntad. Para ambos perfiles se aplican las validaciones de la sección Cupos de la edición de grupos, incluyendo las relaciones entre cupo de grupo, reingreso y complementarios.
-14. Los cupos se recalculan al momento de cambiar el espacio.
+14. Los cupos se recalculan al momento de cambiar el espacio, con la casilla «Ajustar cupos al espacio» conservada; sus detalles están en las aclaraciones de captura.
 15. La clave del grupo se propone automáticamente y se verifica al guardar; solo un administrador puede modificarla. Hasta pulsar «Guardar», el grupo es un borrador y no se crea ningún registro.
 16. Una base vacía se notifica como error. Si la base termina en letra, se conserva tal cual y se añade el sufijo de horario, sin aviso ni error. Por ejemplo, base `RRR` y letra `E` dan `RRRE`. Oscar corrigió la regla para bases terminadas en letra el 2026-12-02.
 17. El usuario solicita un ejemplo antes de responder.
@@ -61,10 +61,32 @@ El cupo de reingreso nunca excede el cupo máximo. Solo puede ser menor que el m
 - Si un enlace intenta abrir el alta fuera de las fechas permitidas, no se abre el formulario y se muestra «No hay fechas abiertas para la creación de grupos».
 - Si el alta se abre sin materia, se reutiliza el selector de materias de «Edición de grupos»; no se crea uno nuevo.
 
+## Aclaraciones de captura del 2026-12-02
+
+### Planes, notas y estado Revisado
+
+- Todos los planes de la lista inicial del mismo nivel académico aparecen seleccionados por defecto, sin selección manual. Se conservan las reglas de Edición de grupos: secundaria `SP` como materia relacionada para el plan que corresponda y valor `-1` cuando el plan no esté definido.
+- El acceso directo a Notas abre el editor que ya existe en Edición de grupos. Las notas empiezan vacías y permanecen en el borrador hasta guardar el grupo.
+- El control Revisado corresponde solo a grupos de origen MSSQL. En el alta se conserva el estado en el borrador, sin intentar escribirlo sobre un grupo que aún no existe. En Oracle no existe ese campo y no se muestra.
+
+### Buscar, agregar y quitar horarios y espacios
+
+1. Primero se preselecciona el horario en el componente de búsqueda por plantillas. Con «Par» activo, al marcar el lunes de 09:00 a 11:00 de la plantilla D se marca también el miércoles de 09:00 a 11:00.
+2. Al pulsar «Filtrar» aparecen los espacios disponibles. La cuadrícula de ocupación empieza vacía y solo muestra la ocupación cuando se selecciona un espacio en la lista. Se reutiliza `plantilla-horarios` para visualizarla, sin agregarle funcionalidad nueva por ahora.
+3. «Agregar espacio seleccionado» o un doble clic sobre el espacio de la lista agrega al borrador las sesiones preseleccionadas. En el ejemplo de D, agrega lunes y miércoles de 09:00 a 11:00 en ese mismo espacio. Un clic sencillo solo selecciona el espacio y muestra su ocupación.
+4. Con «Par» desactivado se puede buscar y agregar cada sesión por separado, incluso en espacios distintos. Para un enlace, cada sesión debe corresponder a los días y horas de su plantilla: en D, lunes en salón y miércoles en videoconferencia, ambos de 09:00 a 11:00, es válido; sustituir miércoles por jueves no lo es. El administrador no está limitado a las plantillas.
+5. El enlace puede consultar la ocupación de un espacio ya ocupado para el horario que busca, pero no agregarlo. Es distinto de una ocupación sobrevenida después de elegirlo: se avisa con confirmación de lectura y el aviso no detiene el guardado.
+6. «Borrar renglón» quita solo esa sesión, aunque se haya agregado en par. «Limpiar tabla» quita todos los horarios y espacios seleccionados, pero conserva la materia, los planes y las notas del borrador.
+
+### Ajustar cupos al espacio
+
+- Se conserva la casilla «Ajustar cupos al espacio» en el alta. Se discutió como control para que el administrador pueda decidir sobre el recálculo; no se confirma todavía su estado inicial ni el comportamiento exacto al desactivarla.
+
 ## Precisiones aún abiertas
 
 - Si las materias de un grupo tienen distintas horas semanales, mantener abiertas las dos alternativas: tomar solo las horas de la principal o considerar también las secundarias. No se ha definido cómo combinar las horas ni se ha aprobado una alternativa.
 
+- Confirmar el estado inicial de «Ajustar cupos al espacio» y el comportamiento al desactivarla. Confirmar también el valor inicial de Revisado en MSSQL y si se permite alternarlo en el borrador.
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
 - Precisar cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.
 - La función `getGrupoHorarioBaseGrupo()` de SIPLE 1 inspeccionada cuenta las letras de las plantillas y usa el día menor como preferencia; no encontramos en esa función una comprobación explícita de dos sesiones presenciales. La regla funcional expresada por el usuario debe respetarse; se requiere examinar si otra parte de SIPLE 1 realiza esa selección antes de llamar a la función.
