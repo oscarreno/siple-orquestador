@@ -3,7 +3,7 @@
 Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contexto y preguntas](contexto-y-preguntas.md). Las aclaraciones al final no sustituyen sus palabras.
 
 1. La restricción de fechas de los enlaces es la misma que su permiso para editar espacios.
-2. El enlace solo puede crear grupos de materias de su departamento.
+2. El enlace puede elegir o cambiar la materia principal y agregar materias secundarias, siempre dentro de su departamento. El administrador puede elegir, cambiar y agregar materias sin esa restricción departamental.
 3. CSI no puede crear grupos.
 4. Los administradores siempre pueden hacer todo.
 5. Es indiferente cuándo se seleccione la materia, mientras no se permita guardar sin ella.
@@ -55,9 +55,15 @@ El cupo general abre en 24 y se ajusta conforme se definen o cambian los espacio
 
 El cupo de reingreso nunca excede el cupo máximo. Solo puede ser menor que el máximo si reingreso más primer ingreso es igual o mayor al cupo general del grupo. El cupo de área complementaria nunca excede el cupo de reingreso. El cupo de primer ingreso nunca excede el cupo general del grupo.
 
+## Apertura y selección de materias: aclaraciones del 2026-12-02
+
+- El período y el origen activos en «Grupos por materia» se precargan al abrir el alta. Para enlaces quedan fijos; los administradores pueden cambiar ambos.
+- Si un enlace intenta abrir el alta fuera de las fechas permitidas, no se abre el formulario y se muestra «No hay fechas abiertas para la creación de grupos».
+- Si el alta se abre sin materia, se reutiliza el selector de materias de «Edición de grupos»; no se crea uno nuevo.
+
 ## Precisiones aún abiertas
 
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
 - Precisar cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.
 - La función `getGrupoHorarioBaseGrupo()` de SIPLE 1 inspeccionada cuenta las letras de las plantillas y usa el día menor como preferencia; no encontramos en esa función una comprobación explícita de dos sesiones presenciales. La regla funcional expresada por el usuario debe respetarse; se requiere examinar si otra parte de SIPLE 1 realiza esa selección antes de llamar a la función.
-- La respuesta 2 confirma el departamento, pero no resuelve de forma explícita otras restricciones por materia, período u origen incluidas en la pregunta original. Tampoco se han aprobado automáticamente las propuestas adicionales del borrador.
+- Las reglas de departamento, período y origen en la apertura ya están aclaradas. No se han dado por aprobadas otras restricciones no discutidas. Tampoco se han aprobado automáticamente las propuestas adicionales del borrador.

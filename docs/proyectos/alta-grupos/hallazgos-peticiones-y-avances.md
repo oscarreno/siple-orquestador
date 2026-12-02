@@ -8,7 +8,7 @@ Fuentes de esta síntesis: [contexto recuperado](contexto-y-preguntas.md), [resp
 
 Se busca crear grupos nuevos desde una pantalla integrada, tomando como referencia la captura de SIPLE 1 y reutilizando las capacidades y reglas de SIPLE Web. La intención es concentrar la información necesaria para que el proceso sea ágil una vez dominado, evitando duplicar funcionalidades.
 
-El primer punto de entrada será un botón flotante en **Grupos por materia**, en la ubicación señalada por el usuario. Si hay una materia seleccionada, se precarga; si no, el mismo flujo permite elegirla. La materia es obligatoria antes de guardar, pero no es obligatorio elegirla antes de capturar los demás datos. Debe quedar preparado un mecanismo reutilizable para invocarlo posteriormente desde pantallas de plantillas de horario; ese segundo punto de entrada no se implementará en la etapa inicial.
+El primer punto de entrada será un botón flotante en **Grupos por materia**, en la ubicación señalada por el usuario. Si hay una materia seleccionada, se precarga. Si el alta se abre sin materia, se reutiliza el selector de materias de «Edición de grupos»; no se crea uno nuevo. La materia es obligatoria antes de guardar, pero no es obligatorio elegirla antes de capturar los demás datos. Debe quedar preparado un mecanismo reutilizable para invocarlo posteriormente desde pantallas de plantillas de horario; ese segundo punto de entrada no se implementará en la etapa inicial.
 
 La pantalla de referencia concentra materia, clave, datos generales, cupos, planes, notas, búsqueda de espacios, cuadrícula de ocupación y sesiones seleccionadas. El usuario pidió replicar su funcionamiento aprovechando lo ya construido en Web. No se asigna profesor durante esta alta.
 
@@ -16,7 +16,10 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 
 ### Acceso
 
-- Administradores y enlaces pueden crear grupos. El enlace solo puede crear grupos de materias de su departamento y está sujeto a la misma restricción de fechas que para editar espacios.
+- El período y el origen activos en «Grupos por materia» se precargan al abrir el alta. Para enlaces quedan fijos; los administradores pueden cambiar ambos.
+- Si un enlace intenta abrir el alta fuera de las fechas permitidas, no se abre el formulario y se muestra «No hay fechas abiertas para la creación de grupos».
+
+- Administradores y enlaces pueden crear grupos. La restricción de fechas para enlaces es la misma que para editar espacios. El enlace puede elegir o cambiar la materia principal y agregar materias secundarias, siempre dentro de su departamento. El administrador puede elegir, cambiar y agregar materias sin esa restricción departamental.
 - CSI no puede crear grupos. El administrador puede actuar fuera de la ventana de enlace y realizar todas las operaciones.
 - El código de edición de espacios consulta `Configuracion` con `PeriodoCorriendo=1` y `EnlaceEditarEspacios=1`. Es evidencia de la implementación existente de ese permiso; el diseño del alta deberá reutilizar la regla confirmada y verificar su integración.
 
