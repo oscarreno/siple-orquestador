@@ -25,14 +25,21 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 21. Sí puede haber espacios distintos y combinar sesiones presenciales y virtuales.
 22. Intercambio no, porque el grupo no tiene espacio previo. El usuario añadió «Solo administradores»; falta confirmar si se refiere tanto a asignación manual como a empalme.
 23. `BLOQUEO` sí cuenta como espacio; `POR ASIGNAR` no. También pueden usar `EN LINEA` y `VIDEOCONFERENCIA`. Los administradores pueden todo, siempre.
-24. Si un espacio deja de estar disponible antes de guardar, mostrar un aviso y requerir confirmación de lectura antes de continuar. Tras la confirmación, permitir guardar de todos modos. Confirmado por Oscar el 2026-12-02.
+24. Si el espacio se ocupó antes de guardar, mostrar un aviso con confirmación de lectura. El aviso es informativo: no detiene ni cancela el guardado por ocupación del espacio. Aclarado por Oscar el 2026-12-02.
 25. No enviar notificación ni correo; ante la pregunta conjunta sobre motivo, el usuario respondió «No, nada».
 26. Después de guardar, cerrar la pantalla.
+
+## Nomenclatura: aclaraciones del 2026-12-02
+
+- Se evalúa el horario final, no el orden de captura. Una plantilla está completa si sus dos bloques están cubiertos, aunque el grupo tenga sesiones adicionales o una sesión continua cubra más de un bloque.
+- Una plantilla completa en salón tiene prioridad sobre una completa en laboratorio. Entre plantillas completas del mismo tipo de espacio en el ejemplo discutido, manda la que ocurre primero en el horario.
+- Lunes, miércoles y jueves de 13:00 a 15:00: lunes y jueves completan H; el miércoles no altera la letra. Lunes, miércoles y viernes de 09:00 a 11:00: lunes y miércoles completan D; el viernes es C2 y no completa C. Martes y jueves de 09:00 a 13:00: se completan E y G; manda E por ocurrir primero.
+- Martes y viernes de 13:00 a 15:00 en salón completan I. Una sesión adicional en laboratorio no cambia la letra. Aunque lunes y jueves de 13:00 a 15:00 completen H en laboratorio, manda I por estar completa en salón.
 
 ## Precisiones aún abiertas
 
 - La respuesta 10 no menciona explícitamente el campo separado `cupo máximo`; confirmar su valor sin inferirlo de cupo general.
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
-- Precisar «primera plantilla completa» de la respuesta 18 y resolver el ejemplo de la pregunta 17. No convertir la explicación de la sesión anterior en regla aprobada.
+- Precisar qué prevalece si no hay plantilla completa en salón, cómo clasificar una plantilla que mezcla salón y laboratorio y cualquier empate que los ejemplos no resuelvan.
 - La función `getGrupoHorarioBaseGrupo()` de SIPLE 1 inspeccionada cuenta las letras de las plantillas y usa el día menor como preferencia; no encontramos en esa función una comprobación explícita de dos sesiones presenciales. La regla funcional expresada por el usuario debe respetarse; se requiere examinar si otra parte de SIPLE 1 realiza esa selección antes de llamar a la función.
 - La respuesta 2 confirma el departamento, pero no resuelve de forma explícita otras restricciones por materia, período u origen incluidas en la pregunta original. Tampoco se han aprobado automáticamente las propuestas adicionales del borrador.
