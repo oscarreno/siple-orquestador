@@ -48,9 +48,11 @@ Las siguientes restricciones operativas son para **enlaces**. Los administradore
 
 Para enlaces, el campo `cupo máximo` tiene tope de 24 y baja si la capacidad menor es inferior. Ejemplos: un salón de 30 da máximo 24; salones de 24 y 18 dan máximo 18.
 
+El cupo de reingreso nunca excede el cupo máximo. Solo puede ser menor que el máximo si reingreso más primer ingreso es igual o mayor al cupo general del grupo. El cupo de área complementaria nunca excede el cupo de reingreso.
+
 ## Precisiones aún abiertas
 
-- Confirmar si el tope de 24 aplica solo al campo `cupo máximo` o también al cupo general y al de reingreso.
+- Precisar el valor inicial del cupo general cuando el espacio menor tiene capacidad superior a 24; el campo máximo y las relaciones de reingreso y área complementaria ya están definidos.
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
 - Precisar qué sucede cuando no se completa ninguna plantilla, cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.
 - La función `getGrupoHorarioBaseGrupo()` de SIPLE 1 inspeccionada cuenta las letras de las plantillas y usa el día menor como preferencia; no encontramos en esa función una comprobación explícita de dos sesiones presenciales. La regla funcional expresada por el usuario debe respetarse; se requiere examinar si otra parte de SIPLE 1 realiza esa selección antes de llamar a la función.
