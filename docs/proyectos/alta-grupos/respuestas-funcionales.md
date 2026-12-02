@@ -44,9 +44,13 @@ Las siguientes restricciones operativas son para **enlaces**. Los administradore
 - El total para el enlace debe coincidir exactamente con las horas semanales del catálogo de la materia: por ejemplo, una materia de cuatro horas requiere cuatro horas, ni más ni menos.
 - `BLOQUEO` cuenta como espacio válido, pero aporta cero horas. `VIDEOCONFERENCIA` es síncrona y computa las horas exactas del horario asignado. `EN LINEA` es asíncrona y no tiene una duración computable fija: una sola sesión en línea puede cubrir la totalidad de horas requeridas por la materia (por ejemplo, una, cinco u ocho horas).
 
+## Cupo máximo: aclaración del 2026-12-02
+
+Para enlaces, el campo `cupo máximo` tiene tope de 24 y baja si la capacidad menor es inferior. Ejemplos: un salón de 30 da máximo 24; salones de 24 y 18 dan máximo 18.
+
 ## Precisiones aún abiertas
 
-- La respuesta 10 no menciona explícitamente el campo separado `cupo máximo`; confirmar su valor sin inferirlo de cupo general.
+- Confirmar si el tope de 24 aplica solo al campo `cupo máximo` o también al cupo general y al de reingreso.
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
 - Precisar qué sucede cuando no se completa ninguna plantilla, cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.
 - La función `getGrupoHorarioBaseGrupo()` de SIPLE 1 inspeccionada cuenta las letras de las plantillas y usa el día menor como preferencia; no encontramos en esa función una comprobación explícita de dos sesiones presenciales. La regla funcional expresada por el usuario debe respetarse; se requiere examinar si otra parte de SIPLE 1 realiza esa selección antes de llamar a la función.
