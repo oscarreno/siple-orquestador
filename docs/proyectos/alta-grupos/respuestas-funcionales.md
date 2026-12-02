@@ -42,7 +42,7 @@ Las siguientes restricciones operativas son para **enlaces**. Los administradore
 
 - El enlace no puede cambiar la clave ni el sufijo de horario. Puede combinar tipos de espacio, como salón y videoconferencia, si las sesiones seleccionadas corresponden a las plantillas del catálogo. Lunes y jueves a las 09:00 no son una misma plantilla válida.
 - El total para el enlace debe coincidir exactamente con las horas semanales del catálogo de la materia: por ejemplo, una materia de cuatro horas requiere cuatro horas, ni más ni menos.
-- `BLOQUEO` cuenta como espacio válido, pero aporta cero horas. `EN LINEA` no tiene una duración computable fija: una sola sesión en línea puede cubrir la totalidad de horas requeridas por la materia (por ejemplo, una, cinco u ocho horas).
+- `BLOQUEO` cuenta como espacio válido, pero aporta cero horas. `VIDEOCONFERENCIA` es síncrona y computa las horas exactas del horario asignado. `EN LINEA` es asíncrona y no tiene una duración computable fija: una sola sesión en línea puede cubrir la totalidad de horas requeridas por la materia (por ejemplo, una, cinco u ocho horas).
 
 ## Precisiones aún abiertas
 
