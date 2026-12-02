@@ -2,19 +2,27 @@
 
 Este repositorio coordina el trabajo que atraviesa los proyectos SIPLE. El código de la aplicación vive en los repositorios separados de Front y Back; aquí se mantienen los contratos compartidos, las especificaciones, los planes y los handoffs entre equipos.
 
+También integra como fuente de conocimiento a **SIPLE 1** (SIPLE legacy o SIPLE viejo), la aplicación de escritorio C# ubicada en `C:\SIPLE\Siple2`. Su nombre de solución es `SIPLE2.sln`; para evitar confusiones, en esta documentación SIPLE 1 designa al sistema anterior y SIPLE nuevo al conjunto Front/Back. Se analizarán y adaptarán al sistema nuevo únicamente las funcionalidades que se seleccionen, en una secuencia acordada; no se presupone una migración completa ni una copia literal de pantallas o código.
+
+**SIPLE 1 es exclusivamente una referencia de lectura:** no se modificará ningún archivo ni recurso de ese proyecto. Se puede estudiar su código y adaptar partes seleccionadas en el proyecto nuevo; los cambios se realizan fuera de SIPLE 1.
+
+El [plan de modernización selectiva](docs/proyectos/modernizacion-siple-1/plan-de-trabajo.md) define cómo inventariar, comparar, priorizar y entregar cada función. El [inventario inicial](docs/proyectos/modernizacion-siple-1/inventario-inicial.md) registra la evidencia disponible y los cruces pendientes.
+
 ## Organización
 
 - `docs/contratos/`: contratos compartidos de API, permisos y políticas.
 - `docs/cambioGrupos/`: historial de fases y decisiones del trabajo de cambios de grupos.
 - `docs/proyectos/<proyecto>/`: documentación vigente por proyecto. Por ejemplo, [edición de espacios](docs/proyectos/edicion-espacios/README.md).
+- [Administración del sistema](docs/proyectos/administracion-sistema/plan-inicial.md): nueva sección para administradores y primera pantalla de configuración.
 - `docs/plantillas.md`: plantillas disponibles para documentar el trabajo.
 - `plan-de-trabajo-guardar-grupo-segmentado.md` y `orquestador-guardar-por-partes.md`: plan e implementación coordinada para el guardado segmentado de grupos.
 
 ## Flujo de trabajo
 
 1. Acordar aquí los requisitos, contratos y decisiones que afectan a más de un repositorio.
-2. Implementar los cambios en Front y Back, manteniendo sus responsabilidades y versiones del contrato alineadas.
-3. Registrar en la documentación del proyecto los comandos ejecutados, sus resultados y las validaciones que queden pendientes.
+2. Cuando el origen sea SIPLE 1, estudiar su comportamiento y compararlo con Front y Back antes de decidir si se adapta, conserva, descarta o requiere investigación.
+3. Implementar los cambios seleccionados en Front y Back, manteniendo sus responsabilidades y versiones del contrato alineadas.
+4. Registrar en la documentación del proyecto las decisiones, los comandos ejecutados, sus resultados y las validaciones que queden pendientes.
 
 ## Validación
 

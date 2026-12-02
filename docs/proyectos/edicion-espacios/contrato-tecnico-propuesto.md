@@ -1,6 +1,6 @@
 # Edición de espacios — contrato técnico propuesto
 
-**Estado:** implementado en Back y Front el 2026-09-28; pendiente de pruebas integradas en ambiente.
+**Estado:** implementado en Back y Front el 2026-09-28; ampliado con motivos y recuperación durable de correos el 2026-10-13. Migración aplicada en la conexión actual del Back y SQL adaptado a compatibilidad 110; pruebas integradas de editor/SMTP pendientes. Ver [handoff](./handoff-envio-correos.md).
 **Alcance:** búsqueda de espacios y propuesta de cambios para una o varias sesiones; incluye intercambios entre grupos, validación final, persistencia, cupos y notificación.
 **Fuente funcional:** [especificación funcional](./especificacion-funcional.md), trasladada aquí desde `siple-front/docs/guardarGrupos/editarEspacio/` para centralizar la documentación en el orquestador.
 
@@ -49,6 +49,7 @@ El contrato de guardado debe aceptar en una sola solicitud lógica:
 2. los cambios generales/cupos/mensajes/etc. pendientes de ese grupo que admita la operación;
 3. el identificador opaco de propuesta de espacios;
 4. advertencias confirmadas y clave de idempotencia.
+5. decisión opcional `notificacion` con `enviar`, `motivoId`, `motivoTexto` y `guardarEnCatalogo`; su ausencia significa sin correo.
 
 El Back reconstruye desde la propuesta todos los movimientos de todos los grupos involucrados, vuelve a validar y responde con el estado canónico de cada grupo afectado, revisiones nuevas, bitácoras y estado de notificación. El request no permite que el Front especifique libremente un grupo tercero ni una asignación destino no devuelta por el Back.
 
@@ -99,14 +100,16 @@ Hay dos interpretaciones posibles:
 
 **Alcance aprobado para intercambios:** se acepta el riesgo de resultado parcial si falla la escritura del segundo grupo. Back relee los grupos afectados y responde con `CambioEspaciosParcial`; Front refresca lo que pudo confirmarse y comunica qué grupos requieren revisión. Si Oracle deja un control durable activo, Back solo lo cierra automáticamente cuando puede demostrar el estado observado con la misma identidad de operación y revisión anterior.
 
-**Notificación:** después de confirmar los grupos, Back inserta registros en la tabla institucional `Notificaciones`; se usa el procesador ya existente. La respuesta distingue `ENCOLADA`, `PENDIENTE` o `SIN_NOTIFICACION`. No se incorporó un outbox nuevo; el procesamiento y la deduplicación deben comprobarse en ambiente.
+**Notificación (2026-10-13):** Back registra `CambioEspaciosOperacion` y sus grupos antes de iniciar escrituras legacy. Encola avisos de grupos confirmados en `Notificaciones`, con referencia de operación e índice único; estado de encolado y recencia se confirman en la misma transacción. El recuperador no repite guardados. La respuesta distingue `ENCOLADA`, `PENDIENTE` o `SIN_NOTIFICACION`; la política exige correo solicitado, motivo válido, Oracle y periodo corriente, con excepción temporal `O2023` Oracle exclusivamente en pruebas. Ver [requisitos y configuración](./envio-correos.md).
+
+La consulta `motivosCambioEspacios(objetivo)` entrega catálogo, elegibilidad, permiso para guardar motivos y modo de pruebas. `notificacion` es nullable; `enviar` es obligatorio si el objeto existe, `motivoId`/`motivoTexto` son nullable y se exige exactamente uno al enviar, `guardarEnCatalogo` tiene default `false`. El estado durable conserva texto resuelto y modo de pruebas. La configuración global no puede desactivarse desde el request.
 
 ## 5. Reglas de validación que quedan en el Back
 
 - Identidad y rol del actor, ventana de tiempo, departamento, espacio público/taller autorizado, tipo físico/virtual y vigencia/estatus del espacio.
 - Para Enlace/CSI, una sesión con espacio actual `VIDEOCONFERENCIA`, `EN LINEA` o `ASESORIA` no puede formar parte de la búsqueda ni del guardado; Back rechaza el intento aunque el cliente manipule la selección. Administrador conserva la excepción.
 - Disponibilidad exacta por sesión en el momento de buscar y al guardar; se verifica también que no exista una reserva conflictiva nueva.
-- Modo libre no produce intercambios. Modo intercambio solo produce intercambios completos y recíprocos con una correspondencia única de todas las sesiones.
+- En búsqueda automática, modo libre no produce intercambios y modo intercambio propone familias completas y recíprocas con correspondencia única. La asignación manual administrativa permite los intercambios parciales descritos en la ampliación del 2026-10-15.
 - El enlace no desplaza grupos PB y no asigna un espacio cuya capacidad sea menor que los inscritos del grupo movido. Administrador puede confirmar excepciones de PB/capacidad si la integridad del movimiento sigue siendo válida.
 - El estado de PB del grupo origen incluye cambios generales pendientes de la misma edición; el Back evalúa el estado resultante, no únicamente el estado anterior.
 - Se comparan revisiones de todos los grupos involucrados antes de escribir. Toda diferencia invalida la propuesta.
@@ -128,6 +131,7 @@ La respuesta de guardado debe discriminar al menos:
 - **Confirmación requerida:** advertencia específica con confirmación opaca ligada al actor, propuesta y revisiones; aún no hubo escritura.
 - **Operación no disponible:** el origen/SP no ofrece la garantía o capacidad necesaria; se rechaza antes de tocar datos.
 - **Aplicado, notificación pendiente:** escritura confirmada; el correo queda en reintento durable. Nunca pedir que la persona repita el guardado.
+- **Operación pendiente:** `OPERACION_ESPACIOS_PENDIENTE` permite consultar la misma operación con payload y clave idénticos; no ejecuta de nuevo el guardado. Cambiar payload con la misma clave devuelve `IDEMPOTENCIA_CLAVE_REUTILIZADA`.
 
 Un fallo después de iniciar escrituras cuya aplicación no puede determinarse no se presenta como rechazo ni como éxito. El Back debe reconciliar por estado durable/idempotencia y el Front debe mostrar instrucciones accionables, no términos internos como “hash” o “recuperación”.
 
@@ -151,7 +155,7 @@ La búsqueda temporal se conserva en memoria de Back por diez minutos; no reserv
 3. Probar un movimiento libre de varias sesiones en Oracle y MSSQL.
 4. Probar un intercambio completo y simular una falla entre los dos guardados; confirmar que la respuesta parcial y los datos refrescados son correctos.
 5. Validar en el ambiente integrado la confirmación administrativa y el tope de `cupoMaximo` frente a la capacidad de los espacios.
-6. Verificar la inserción y procesamiento posterior de `Notificaciones`; no se construyó un outbox nuevo.
+6. Verificar registro durable, recuperación y procesamiento posterior de `Notificaciones`; la ampliación del 2026-10-13 agrega referencia de operación y deduplicación transaccional. Ver [plan de pruebas](./plan-pruebas-envio-correos.md).
 
 ## 9. Pruebas de habilitación pendientes
 
@@ -166,3 +170,23 @@ Antes de habilitar la pestaña en un ambiente de usuarios, demostrar en pruebas 
 7. notificación posterior sin repetir ni revertir un cambio ya aplicado.
 
 La funcionalidad ya está conectada en el código para ambos orígenes, pero todavía no se ejecutaron pruebas/builds de esta entrega. La prueba integrada debe preceder a su despliegue. El guardado legacy es la estrategia explícita, no un fallback silencioso.
+
+## Ampliacion aprobada: asignacion manual y sesiones (2026-10-15)
+
+El [plan revisado](./plan-asignacion-manual-sesiones.md) incorpora captura administrativa, altas y bajas pendientes. La busqueda automatica conserva sus familias de intercambio completas. La asignacion manual permite mover algunas sesiones de una o varias contrapartes y confirmar horarios incompatibles o empalmes.
+
+Buscar y guardar aceptan el mismo `edicionSesiones` opcional. Contiene `manual`, `destinos`, `nuevas` y `eliminadas`. Back vincula el contenido normalizado a la propuesta y rechaza modificaciones posteriores a la busqueda. IDs nuevos: `TMP-...`; bajas: IDs canonicos del grupo y revision vigentes.
+
+Desde la aclaración del 2026-10-16, las altas pendientes no están obligadas a formar parte de `asignacionesSeleccionadas`: las no seleccionadas se materializan con `POR ASIGNAR`. La casilla controla la búsqueda de destino, no la existencia del alta. La selección puede estar vacía si hay altas o bajas. Las seleccionadas admiten captura manual o búsqueda automática; `POR ASIGNAR` no impone un tipo físico ni produce por sí mismo una advertencia de tipos mezclados.
+
+La ocupacion distingue `LIBRE`, `INTERCAMBIO`, `PARCIAL`, `INCOMPATIBLE` y `EMPALME`. Cada opcion incluye las sesiones completas de los grupos ocupantes y cuales se intercambian. Puede mostrar simultaneamente los indicadores parcial e incompatible.
+
+Guardar reconstruye el origen, omite las bajas y agrega las altas con plantilla deducida. Cada contraparte conserva las sesiones no emparejadas. El control durable registra los snapshots completos y las diferencias de bitacora antes de escribir; las confirmaciones incluyen la ocupacion observada. Cambiar esa ocupacion exige confirmar nuevamente.
+
+Los espacios especiales compartidos, incluido `POR ASIGNAR`, no imponen capacidad fisica ni reserva exclusiva. Las claves deben existir y estar activas. Las exclusiones legacy de la busqueda automatica se conservan; la captura administrativa admite claves especiales validas.
+
+No se amplia la atomicidad de las escrituras legacy entre grupos. Un fallo informa aplicados/pendientes y el Front relee el estado; no se reejecutan escrituras para recuperar correo. Ver [contrato detallado y limites](./edicion-espacio-spec-tecnico.md#ampliacion-del-contrato-2026-10-15).
+
+Desde el 2026-10-16, un fallo transitorio HTTP o una respuesta pendiente activa la consulta automática `consultarCambioEspaciosGrupo(request)`. La solicitud original se usa para identificar y verificar la operación del actor; la consulta no escribe ni genera correos. Front mantiene el indicador de guardado y espera el resultado confirmado, sin pedir una acción adicional por el mero agotamiento de la espera HTTP. Los problemas parciales reales conservan la revisión explícita. Ver [contrato y nulabilidad](./edicion-espacio-spec-tecnico.md#consulta-automática-del-guardado-2026-10-16).
+
+La revisión del seguimiento del mismo día añade recuperación automática mediante la misma mutación y clave de idempotencia tras tres lecturas sin resultado. Un guardado ya confirmado no se vuelve incierto por un fallo posterior de actualización de la vista. No se amplían las garantías de atomicidad legacy ni se repiten escrituras de una operación registrada. Ver [evidencia y límites](./handoff-seguimiento-guardado-revision.md).

@@ -203,7 +203,7 @@ Una propuesta de intercambio puede incluir un grupo con marca PB; por ello debe 
 
 ## Notificaciones
 
-El backend ya posee el proceso institucional para notificar por correo. Cuando una operacion se aplica correctamente, se deben notificar los cambios a:
+El backend ya posee el proceso institucional para notificar por correo. Conforme a la ampliación aprobada del 2026-10-13, antes de guardar un cambio elegible el editor pide la decisión de correo y un motivo. Solo si se solicita correo se notifican los cambios confirmados a:
 
 - profesores de los grupos afectados;
 - alumnos inscritos en los grupos afectados.
@@ -232,7 +232,7 @@ La notificacion debe corresponder exclusivamente a movimientos confirmados y deb
 18. El guardado definitivo se realiza con el boton Guardar general del grupo y el backend valida de nuevo antes de aplicar.
 19. Una validación de permisos, revisión, horario o capacidad se resuelve antes de escribir. Si falla una escritura legacy después de iniciada, el sistema informa el resultado parcial con los grupos afectados y no presenta éxito total.
 20. Antes de confirmar un cambio que modifique cupo, se muestran el cupo anterior y el resultante de todos los grupos afectados.
-21. Los movimientos exitosos activan el proceso existente de notificacion a profesores y alumnos involucrados.
+21. Los movimientos confirmados activan el proceso institucional de notificación a profesores y alumnos cuando el usuario solicita correo con motivo válido y el grupo es Oracle del periodo corriente. `O2023` Oracle admite únicamente correos de prueba mientras dure la excepción temporal. Ver [envío de correos](./envio-correos.md).
 
 ## Seguimiento técnico pendiente
 
@@ -250,3 +250,13 @@ Los siguientes puntos son validaciones de implementación y operación; no reabr
 ## Limites de esta especificacion
 
 Esta especificación describe el comportamiento funcional y no sustituye los contratos GraphQL ni la autorización de Back. La implementación reutiliza el proceso institucional de notificaciones; las pruebas integradas y la validación del resultado parcial entre grupos siguen pendientes.
+
+## Asignacion manual, altas y bajas administrativas (2026-10-15)
+
+Se incorpora el [plan revisado y aprobado](./plan-asignacion-manual-sesiones.md): casilla Asignacion manual en Otros, captura con catalogo y mayusculas, copia solo a campos vacios y consulta de ocupacion completa. Parcial aparece en amarillo; Incompatible en rojo. Los resultados manuales no cambian por clic en un renglon.
+
+El botón flotante + captura día y horas, agrega una sesión con `POR ASIGNAR` y deja la plantilla a la deducción del servidor. El bote de basura marca el renglón para baja y lo deja visible y deshabilitado. Un segundo clic deshace la marca. Las altas y bajas están disponibles para administradores y se aplican al confirmar el guardado. Si se marca una sesión recién agregada, se omite su alta.
+
+Aclaración del 2026-10-16: la casilla de una sesión nueva está habilitada para el administrador y permite incluirla o excluirla de la búsqueda. Puede asignarle un espacio del catálogo manualmente o buscar un espacio común o distinto de las demás sesiones. `POR ASIGNAR` no genera resaltado ni advertencia por tipo desconocido. Si se desmarca la sesión nueva, el alta continúa pendiente y al guardar conserva `POR ASIGNAR`.
+
+Las contrapartes pueden conservar sesiones en otros espacios. Una origen que abarque varias sesiones destino intercambia las sesiones ocupantes completas; los horarios incompatibles requieren confirmacion. Los empalmes se explican con espacio, grupo, dia y horas, y el administrador puede confirmarlos. Back vuelve a comprobar la ocupacion al guardar.

@@ -5,7 +5,21 @@ Documentación centralizada en el orquestador. El alcance funcional y técnico e
 - [Especificación funcional](./especificacion-funcional.md): copia de referencia trasladada desde `siple-front/docs/guardarGrupos/editarEspacio/edicion-espacio-spec-no-tecnico.md`.
 - [Contrato técnico](./contrato-tecnico-propuesto.md): flujo Back–Front, límites de seguridad/transacción y decisiones aprobadas, incluido el riesgo parcial de intercambios legacy.
 - [Especificación técnica](./edicion-espacio-spec-tecnico.md): contrato GraphQL implementado, responsabilidades, reglas de resolver/Front y pruebas requeridas antes de habilitar cada origen.
+- [Plan de asignación manual y edición de sesiones](./plan-asignacion-manual-sesiones.md): alcance revisado e implementacion de captura manual, empalmes, altas y bajas.
+- [Especificación de materias y planes](./materias-planes-spec.md): propuesta para administrar materias y relaciones de planes, con decisiones funcionales y técnicas pendientes.
+- [Contrato propuesto de materias y planes](./materias-planes-contrato-propuesto.md): lectura, guardado, validaciones y comprobaciones pendientes por origen.
+- [Propuesta de cambio de horario administrativo](./cambio-horario-admin-spec.md): selector de horario, empalmes confirmables entre grupos e intercambios de salón a horario fijo.
+- [Handoff de asignación manual y sesiones](./handoff-asignacion-manual-sesiones.md): contrato implementado, pruebas, decisiones de plantilla e intercambios y recorrido pendiente en bases de datos.
 - [Optimización de búsqueda Oracle](./optimizacion-busqueda-oracle.md): consulta por conjuntos, pruebas de equivalencia y medición de lectura del 2026-10-02.
+- [Handoff de timeout en intercambios](./handoff-timeout-intercambios.md): diagnóstico del 504, lectura agrupada de planes y mediciones del 2026-10-16.
+- [Handoff de guardado múltiple](./handoff-guardado-multiple-transparente.md): consulta automática del resultado cuando el guardado continúa después de agotarse la espera HTTP.
+- [Revisión del seguimiento del guardado](./handoff-seguimiento-guardado-revision.md): conservación de errores HTTP/GraphQL, recuperación idempotente automática y separación entre guardado confirmado y fallo de actualización de la vista.
+- [Advertencias de intercambio legibles](./handoff-advertencias-legibles.md): resumen y sesiones que cambian o conservan su espacio, sin JSON visible.
+- [Envío de correos](./envio-correos.md): decisión de usuario, catálogo, configuración de pruebas y excepción temporal `O2023` Oracle.
+- [Plan de pruebas de correos](./plan-pruebas-envio-correos.md): preparación, casos, evidencia y criterios de aceptación.
+- [Handoff de correos](./handoff-envio-correos.md): implementación, comandos ejecutados, migración pendiente y siguiente paso.
+
+Actualización del 2026-10-13: Front/Back implementan decisión explícita de correo, motivos y recuperación durable. En ese corte el modo de pruebas se configuraba en el `.env`; desde 2026-11-06 se administra en `dbo.ConfiguracionSiple`, según el [plan de administración](../administracion-sistema/plan-inicial.md). Compilaciones, validaciones del Back y 11 pruebas focalizadas del Front aprobadas en ese corte. La migración MSSQL está aplicada en la conexión actual del Back; se adaptaron las consultas a SQL 110 y pasó una prueba SQL con rollback del fixture. Recepción SMTP, concurrencia real y recorrido integrado siguen pendientes según el plan de pruebas.
 
 Estado actual (2026-10-02): Back y Front conservan las selecciones de espacio por sesión entre búsquedas; el guardado combina las opciones vigentes de cada búsqueda y usa un diálogo PrimeNG para preguntar si debe incluir sesiones preparadas que estén desmarcadas. Los errores del editor se presentan junto a “Opciones encontradas”. Para grupos que cambian de espacio, CG adopta la capacidad mínima de todos los espacios físicos del grupo, sin importar su tipo e incluyendo sesiones no seleccionadas; RE se ajusta por el mismo delta. Back aplica automáticamente aumentos y reducciones de cupos que deriven de la capacidad física; la restricción para editar cupos manualmente por rol corresponde al Front. Enlaces conservan el rechazo si la capacidad mínima es menor al número de inscritos.
 

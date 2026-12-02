@@ -1,6 +1,6 @@
 # Especificación técnica: edición de espacios de grupo
 
-**Estado:** implementado en Back y Front el 2026-09-28; pendiente de pruebas integradas en ambiente. La persistencia usa guardado legacy completo.
+**Estado:** implementado en Back y Front el 2026-09-28; ampliado con motivos y recuperación durable de correo el 2026-10-13. Migración aplicada en la conexión actual del Back y consultas compatibles con SQL 110; pruebas integradas de editor/SMTP pendientes. La persistencia de grupos usa guardado legacy completo; ver [handoff](./handoff-envio-correos.md).
 
 **Fuente funcional:** [especificación funcional](./especificacion-funcional.md).
 
@@ -8,7 +8,7 @@
 
 ## 1. Objetivo técnico
 
-Incorporar una pestaña `Espacios` al editor de grupo para que el usuario pueda buscar opciones, elegir una propuesta y guardarla junto con los cambios compatibles de la misma edición. La operación puede mover una o varias sesiones del grupo origen; si es un intercambio, mueve de forma recíproca todas las sesiones de un segundo grupo.
+Incorporar una pestaña `Espacios` al editor de grupo para buscar opciones, preparar una propuesta y guardarla junto con los cambios compatibles de la misma edición. La operación puede mover una o varias sesiones del origen. La búsqueda automática propone intercambios completos; la asignación manual administrativa permite intercambios parciales con varias contrapartes, además de altas y bajas pendientes.
 
 La búsqueda no persiste cambios. La persistencia usa explícitamente el mecanismo legacy de guardado completo: Back materializa el estado final de cada grupo afectado y lo entrega al flujo legacy correspondiente. El Front nunca resuelve disponibilidad, autorización ni la contraparte de un intercambio.
 
@@ -49,7 +49,7 @@ No son identidades válidas:
 - solo día/hora/espacio;
 - la plantilla como heurística.
 
-En un intercambio, Back empareja sesiones de forma uno-a-uno por día, hora de inicio y hora final exactas. Si el emparejamiento es ambiguo, falta un `asignacionId`, o no coincide la totalidad de sesiones, no se ofrece el intercambio. La plantilla no desempata silenciosamente.
+En los intercambios de búsqueda automática, Back empareja sesiones de forma uno-a-uno por día, hora de inicio y hora final exactas. Si el emparejamiento es ambiguo, falta un `asignacionId`, o no coincide la totalidad de sesiones requeridas, no se ofrece la familia. La asignación manual aplica las reglas de traslape y confirmación de la ampliación del 2026-10-15.
 
 ### 4.2 Estado PB
 
@@ -69,7 +69,7 @@ El Back compara ese valor con el estado canónico, valida que el actor pueda sol
 - revisiones de las contrapartes incluidas, cuando aplique;
 - opciones devueltas y vencimiento.
 
-En la implementación actual, Back guarda la propuesta en memoria por diez minutos, ligada al actor y a las revisiones. No es durable: reiniciar el Back invalida las búsquedas activas. El Front no inspecciona ni fabrica su contenido.
+En la implementación actual, Back guarda la propuesta en memoria por diez minutos, ligada al actor y a las revisiones. Reiniciar el Back invalida las búsquedas aún no aplicadas. Una operación ya registrada tiene estado durable independiente; su consulta/replay ocurre antes de validar la búsqueda temporal y nunca repite el guardado. El Front no inspecciona ni fabrica el contenido de la propuesta.
 
 En el modo de intercambio, `familiaIntercambioId` agrupa opciones que pertenecen al mismo intercambio completo. El Front no puede combinar una opción de una familia con otra. En espacios libres, las opciones se pueden seleccionar por sesión, pero Back valida la combinación final.
 
@@ -166,9 +166,33 @@ input AplicarCambioEspaciosGrupoRequest {
   objetivo: GrupoRefInput!
   revisionGrupoEsperada: String!
   seleccion: SeleccionPropuestaEspacioInput!
-  cambiosOrigen: CambiosGrupoInput
+  grupoOrigen: GrupoInput!
+  cambiosBitacora: [CambioBitacoraGrupoInput!]
   advertenciasConfirmadas: [String!]!
   idempotencyKey: String!
+  notificacion: NotificacionCambioEspaciosInput
+}
+
+input NotificacionCambioEspaciosInput {
+  enviar: Boolean!
+  motivoId: ID
+  motivoTexto: String
+  guardarEnCatalogo: Boolean = false
+}
+
+type MotivoCambioEspacios {
+  id: ID!
+  texto: String!
+  orden: Int!
+  destacado: Boolean!
+}
+
+type CatalogoMotivosCambioEspacios {
+  motivos: [MotivoCambioEspacios!]!
+  elegible: Boolean!
+  puedeGuardarEnCatalogo: Boolean!
+  pruebas: Boolean!
+  causa: String
 }
 
 type GrupoAfectadoCambioEspacios {
@@ -177,7 +201,7 @@ type GrupoAfectadoCambioEspacios {
   revisionGrupoNueva: String!
   sesionesCambiadas: [HorarioIdentificadoGrupo!]!
   cuposAjustados: Boolean!
-  auditoriaId: ID!
+  auditoriaId: ID
 }
 
 enum EstadoNotificacionCambioEspacios {
@@ -189,6 +213,7 @@ enum EstadoNotificacionCambioEspacios {
 type CambioEspaciosAplicado {
   gruposAfectados: [GrupoAfectadoCambioEspacios!]!
   advertenciasAplicadas: [AdvertenciaGrupo!]!
+  advertenciasPersistencia: [AdvertenciaPersistenciaGrupo!]!
   estadoNotificacion: EstadoNotificacionCambioEspacios!
 }
 
@@ -203,12 +228,22 @@ type CambioEspaciosConflicto {
   gruposActuales: [GrupoAfectadoCambioEspacios!]!
 }
 
+type CambioEspaciosParcial {
+  gruposAplicados: [GrupoAfectadoCambioEspacios!]!
+  gruposPendientes: [GrupoRef!]!
+  advertenciasPersistencia: [AdvertenciaPersistenciaGrupo!]!
+  mensaje: String!
+  estadoNotificacion: EstadoNotificacionCambioEspacios!
+}
+
 union AplicarCambioEspaciosGrupoResultado =
     CambioEspaciosAplicado
   | CambioEspaciosRechazado
   | CambioEspaciosConflicto
+  | CambioEspaciosParcial
 
 extend type Query {
+  motivosCambioEspacios(objetivo: GrupoRefInput!): CatalogoMotivosCambioEspacios!
   buscarPropuestasEspacioGrupo(
     request: BuscarPropuestasEspacioGrupoInput!
   ): BuscarPropuestasEspacioGrupoResultado!
@@ -221,7 +256,7 @@ extend type Mutation {
 }
 ```
 
-`CambiosGrupoInput` en `cambiosOrigen` no acepta `horarios`: las sesiones que se mueven provienen exclusivamente de `busquedaId` y de las opciones seleccionadas. Back rechaza antes de escribir cualquier dominio que no pueda coordinar en la misma unidad con los espacios.
+`grupoOrigen` transporta el snapshot del editor. Sus horarios no autorizan movimientos: las sesiones que se mueven provienen exclusivamente de `busquedaId` y de las opciones seleccionadas. Back reconstruye horarios desde lecturas canónicas y rechaza antes de escribir cualquier dominio que no pueda coordinar con los espacios.
 
 ### 5.1 Consulta: ejemplo de request
 
@@ -314,16 +349,20 @@ mutation AplicarCambioEspacios($request: AplicarCambioEspaciosGrupoRequest!) {
         { "asignacionId": "sesion-ju", "busquedaId": "busqueda-laboratorio", "opcionId": "opcion-853" }
       ]
     },
-    "cambiosOrigen": {
-      "cupos": { "cupoGeneral": 25, "primerIngreso": 10, "reingreso": 15, "complementario": 0 }
+    "grupoOrigen": {
+      "origen": "MSSQL", "periodo": "O2026", "clave": "A01",
+      "cupoGeneral": 25, "cupoPrimerIngreso": 10, "cupoReingreso": 15, "cupoComplementario": 0
     },
+    "notificacion": { "enviar": false },
     "advertenciasConfirmadas": [],
     "idempotencyKey": "uuid-generado-por-front"
   }
 }
 ```
 
-El Front reutiliza la misma `idempotencyKey` solo al reintentar exactamente el mismo request por una falla de transporte. Si cambia selección, revisión, confirmaciones o cambios origen, genera otra clave.
+El ejemplo abrevia `grupoOrigen`; el Front real serializa el snapshot completo. Back reconstruye los horarios desde su propuesta y relee los grupos. El Front reutiliza la misma `idempotencyKey` solo al reintentar exactamente el mismo request por una falla de transporte. Si cambia selección, revisión, confirmaciones, notificación o cambios origen, genera otra clave.
+
+La consulta `motivosCambioEspacios(objetivo: GrupoRefInput!)` devuelve `CatalogoMotivosCambioEspacios!`: `motivos { id: ID!, texto: String!, orden: Int!, destacado: Boolean! }`, `elegible: Boolean!`, `puedeGuardarEnCatalogo: Boolean!`, `pruebas: Boolean!` y `causa: String` nullable. No usa fechas ni paginación. Reglas de motivos, configuración y periodo: [envío de correos](./envio-correos.md).
 
 ## 6. Reglas de resolver
 
@@ -343,13 +382,13 @@ La lectura Oracle agrupa los horarios solicitados en una consulta por bloque de 
 
 ### 6.2 `aplicarCambioEspaciosGrupo`
 
-1. Autenticar actor, validar forma, idempotencia y vínculo de `busquedaId`.
+1. Autenticar actor y validar clave de idempotencia. Consultar el registro durable antes de validar `busquedaId`: un request idéntico devuelve el resultado/estado existente; otra huella con la misma clave se rechaza.
 2. Cargar nuevamente todos los grupos y reservas participantes. Verificar revisiones, selección, opciones, disponibilidad, permisos, ventana, PB, capacidad y cupos resultantes.
 3. Verificar que la selección contiene exactamente una opción por sesión solicitada. Para intercambio, todas las opciones deben pertenecer a una sola `familiaIntercambioId` y representar el intercambio completo.
 4. Si hay advertencia administrativa válida, devolver `CambioEspaciosRechazado` con `advertencias` y sin escribir. Una segunda llamada solo procede con la confirmación opaca vigente, ligada al actor, request y revisiones.
 5. Antes de iniciar escritura, construir y validar el snapshot completo resultante de cada grupo afectado: encabezado, horarios, mensajes, planes y demás datos que el guardado legacy requiere conservar. Si falta un dato necesario o el origen no tiene ruta legacy soportada, rechazar antes de escribir.
-6. Ejecutar el guardado legacy correspondiente para cada snapshot. Para un solo grupo se reutiliza su flujo histórico completo; para intercambio, Back debe orquestar los snapshots de origen y contraparte y comprobar por relectura el estado final de ambos.
-7. Releer estado canónico, calcular revisiones nuevas y persistir una intención durable de notificación antes de confirmar el resultado de negocio.
+6. Validar decisión, fuente de motivo, permisos de catálogo y elegibilidad de todos los grupos para correo. Reservar operación/grupos con snapshots anteriores/propuestos en MSSQL antes de iniciar el guardado. Si no se confirma la reserva, no escribir grupos.
+7. Ejecutar guardado legacy por snapshot y registrar cada estado confirmado tras relectura. Guardar resultado durable y encolar con el motivo resuelto; el recuperador solo relee/encola. Grupos ambiguos quedan para revisión manual.
 8. Devolver todos los grupos afectados. La entrega de correo ocurre después del commit y no altera el éxito del cambio confirmado.
 
 ## 7. Reglas Front
@@ -363,7 +402,7 @@ La lectura Oracle agrupa los horarios solicitados en una consulta por bloque de 
 
 ### 7.2 Búsqueda y selección
 
-- `Buscar` solo está habilitado con sesiones seleccionadas y una lectura válida.
+- `Buscar` requiere una lectura válida y sesiones seleccionadas, o bajas pendientes aunque la selección final quede vacía.
 - Cambiar la selección invalida la propuesta activa y puede iniciar una búsqueda automática. La elección previa de cada sesión conserva su propio `busquedaId`; al guardar, `seleccionesPorSesion` permite combinar búsquedas vigentes del mismo grupo y revisión. Las opciones de sesiones desmarcadas no se guardan automáticamente: el Front pregunta si deben marcarse e incluirse.
 - Con `mismoEspacio`, vincular dropdowns solo con opciones que comparten la misma clave. Si alguna sesión queda sin esa opción, la propuesta es inválida.
 - Al elegir una opción de intercambio, seleccionar automáticamente las opciones de la misma `familiaIntercambioId` para todas las sesiones. No permitir mezcla de familias ni selección parcial.
@@ -374,7 +413,7 @@ La lectura Oracle agrupa los horarios solicitados en una consulta por bloque de 
 - Integrar la selección de espacios al comando general de Guardar, no lanzar una escritura durante la búsqueda.
 - Al recibir `CambioEspaciosAplicado`, reemplazar el estado local de **todos** los grupos devueltos o invalidar sus cachés para recargarlos; no modificar el estado con una inferencia local.
 - En conflicto, descartar propuesta y solicitar una nueva lectura/búsqueda. En rechazo, mantener la edición no aplicada y mostrar el mensaje de negocio. En confirmación requerida, mostrar el efecto para cada grupo y reenviar solo después de confirmación explícita.
-- `estadoNotificacion = PENDIENTE` o `ENCOLADA` se comunica como “Cambio guardado; notificación en proceso”. Nunca como error de guardado ni con opción de repetir la mutación.
+- `estadoNotificacion = PENDIENTE` o `ENCOLADA` se comunica como “Cambio guardado; correo pendiente de envío”. No se vuelve a guardar el grupo para recuperar correo. Ante pérdida de respuesta, se permite consultar la operación enviando exactamente el mismo request y clave; Back devuelve el resultado registrado.
 
 ### 7.4 Presentación de resultados
 
@@ -431,9 +470,9 @@ Cada grupo afectado registra una bitácora con: propuesta/origen de operación, 
 
 ### 10.3 Notificación
 
-La notificación se genera solo para cambios confirmados. Debe llegar a profesores y alumnos de cada grupo afectado, con sesiones y espacios previos/resultantes.
+La notificación se genera solo cuando el usuario solicita correo con motivo válido y para grupos confirmados de Oracle/periodo corriente. La excepción temporal permite `O2023` Oracle exclusivamente en pruebas. Debe llegar a profesores y alumnos de cada grupo afectado, con sesiones y espacios previos/resultantes; en modo de prueba el emisor redirige al buzón de pruebas y omite copias.
 
-La implementación registra notificaciones en la tabla institucional `Notificaciones` después de confirmar los guardados; se aprovecha el proceso ya existente. La respuesta informa `ENCOLADA`, `PENDIENTE` o `SIN_NOTIFICACION`. No se agregó un outbox nuevo. Hay que verificar en ambiente que las filas insertadas sean procesadas y que la deduplicación existente funcione.
+La ampliación del 2026-10-13 registra operación y snapshots en `CambioEspaciosOperacion`/`CambioEspaciosOperacionGrupo` antes de guardar. Los avisos se insertan en `Notificaciones` con `OperacionEspaciosId` nullable e índice único por operación/grupo/expediente/movimiento. Recencia y encolado comparten transacción; máximo cinco lecturas concurrentes del encolador por proceso. La respuesta informa `ENCOLADA`, `PENDIENTE` o `SIN_NOTIFICACION`. El recuperador corre cada minuto, revalida periodo y reconcilia reservas vencidas sin repetir cambios; estados ambiguos quedan en revisión manual. Pruebas y pasos de despliegue: [plan de pruebas](./plan-pruebas-envio-correos.md) y [handoff](./handoff-envio-correos.md).
 
 ## 11. Validación y pruebas de aceptación técnica
 
@@ -474,3 +513,44 @@ Antes de habilitar cada origen:
 Al ajustar cupos por capacidad, los aumentos y reducciones se aplican automáticamente en Back. La capacidad inferior al número de inscritos conserva la validación existente para Enlaces.
 
 Validado el 2026-10-02: `node node_modules/typescript/bin/tsc --noEmit` en Back; `node -r ts-node/register/transpile-only pruebas/validate-busqueda-espacios-oracle.ts`; `node -r ts-node/register/transpile-only pruebas/validate-grupo-cambios-v1.ts`; `npm.cmd run build` en Front; `git diff --check` en Front y Back. El build de producción del Front y las verificaciones del Back pasaron. La verificación TypeScript general del Front aún señala fallos ajenos a esta entrega en `nuevotemplate`, temporizadores y fixtures. Falta probar el recorrido completo y el guardado en el ambiente integrado. La persistencia sigue usando guardado legacy completo, no escritura atómica por componentes.
+
+## Ampliacion del contrato (2026-10-15)
+
+Implementacion de [asignacion manual y edicion de sesiones](./plan-asignacion-manual-sesiones.md). Las reglas de emparejamiento completo de la busqueda automatica siguen aplicando a sus familias. El flujo manual tiene el siguiente contrato adicional:
+
+| Elemento | Contrato |
+| --- | --- |
+| Catalogo | `catalogoEspaciosEdicion(objetivo: GrupoRefInput!): [EspacioPropuesta!]!`. Disponible a administradores con permiso de editar espacios. |
+| Busqueda | `BuscarPropuestasEspacioGrupoInput.edicionSesiones: EdicionSesionesEspaciosInput`, opcional. |
+| Guardado | `AplicarCambioEspaciosGrupoRequest.edicionSesiones: EdicionSesionesEspaciosInput`, mismo contenido que la busqueda. |
+| Edicion | `manual: Boolean!`; `destinos: [DestinoManualSesionInput!]!`; `nuevas: [NuevaSesionEspacioInput!]!`; `eliminadas: [ID!]!`. |
+| Destino | `asignacionId: ID!` y `claveEspacio: String!`; normalizada con trim/mayusculas. |
+| Alta | `asignacionId: ID!` con prefijo `TMP-`; `numDiaSemana: Int!` de 1 a 7; `horaInicio` y `horaFin` como `HH:mm`, fin posterior al inicio. |
+| Baja | IDs canonicos existentes y revision vigente. Se materializa omitiendo las sesiones; admite coleccion final vacia. |
+| Ocupacion | `OpcionPropuestaEspacio.ocupaciones: [OcupacionSesionEspacio!]`, `parcial: Boolean` e `incompatible: Boolean`. Son campos opcionales para conservar compatibilidad. |
+
+`OcupacionSesionEspacio` contiene `grupo`, `materia` nullable, `numDiaSemana`, `horaInicio`, `horaFin`, `claveEspacio` y `seIntercambia`. La respuesta manual incluye el horario completo de cada grupo ocupante. `PARCIAL` significa que ese grupo conserva sesiones no emparejadas; `INCOMPATIBLE` tiene prioridad visual roja y puede coexistir con parcial. La tabla manual no permite cambiar la propuesta al seleccionar un renglon.
+
+La plantilla no se recibe en el alta: Back usa `Plantillas.identificarPlantilla`. Su fallback `99` genera `PLANTILLA_NO_CATALOGO` confirmable; no modifica las horas capturadas. `POR ASIGNAR` es la clave inicial exacta y debe existir en el catalogo.
+
+Aclaración del 2026-10-16: `edicionSesiones.nuevas` contiene todas las altas pendientes, independientemente de `asignacionesSeleccionadas`. Una alta desmarcada se conserva con `POR ASIGNAR`; no exige un destino ni una opción de búsqueda. Se admite selección vacía cuando existen altas o bajas. Las marcadas participan en la búsqueda manual o automática con `mismoEspacio` común o distinto. En intercambios se admiten fuentes administrativas con `POR ASIGNAR`, junto con la selección completa de las sesiones Salón que permanecen en el grupo; la contraparte conserva la condición de tipo Salón y coincidencia de horario. No cambian campos, nulabilidad ni paginación del contrato.
+
+Las sesiones contraparte con traslape se trasladan completas al espacio anterior de la sesion origen, conservando su dia y horas. Se permiten varias contrapartes y varias sesiones destino para una origen. Si una contraparte abarca varios espacios origen, el primer traslado de la propuesta fija su destino; la incompatibilidad y el destino concreto se describen en la confirmacion.
+
+Las reservas sin grupo no se modifican. Un administrador puede confirmar el empalme resultante. La validacion general de ocupacion tambien informa empalmes como advertencias administrativas, con espacio/grupo/dia/horas. Enlace/CSI mantienen el rechazo. La huella confirmable incluye advertencias y ocupacion observada, ademas de revisiones y snapshots finales.
+
+Solo administradores pueden enviar `edicionSesiones`. Back vuelve a consultar rol, grupo, ocupacion y contrapartes al guardar. Cambios en las revisiones o en las altas/bajas/destinos invalidan la propuesta. Las sesiones nuevas tambien pueden participar en busqueda automatica de espacios libres.
+
+Las altas/bajas y los movimientos generan diferencias de bitacora independientes del orden del arreglo. Los mismos snapshots completos alimentan capacidad/cupos, auditoria, recuperacion durable y notificacion. Se conserva `CambioEspaciosParcial` si una parte de las escrituras no se confirma. No se promete una transaccion indivisible entre grupos.
+
+Desde el 2026-10-16, antes de reservar o persistir una propuesta, Back rechaza con `SESION_DUPLICADA` un snapshot que aumente por encima de uno la cantidad de sesiones con el mismo día, horas normalizadas y espacio. La comparación conserva la multiplicidad preexistente cuando no aumenta. Esto evita solicitar dos altas físicas idénticas que Oracle materializaría como una sola reserva.
+
+Validacion y casos pendientes en el [handoff](./handoff-asignacion-manual-sesiones.md).
+
+## Consulta automática del guardado (2026-10-16)
+
+`Query.consultarCambioEspaciosGrupo(request: AplicarCambioEspaciosGrupoRequest!): AplicarCambioEspaciosGrupoResultado` es una lectura autenticada con permiso `editarEspacios`. Recibe la solicitud original completa para verificar actor, clave de idempotencia y huella. El resultado es nullable: `null` indica que aún no existe registro durable; no autoriza a repetir la escritura. Devuelve `OPERACION_ESPACIOS_PENDIENTE` mientras no haya resultado y conserva el resultado final de la unión existente. No cambia formatos de fecha ni paginación.
+
+Ante un fallo no definitivo de red/HTTP o un resultado pendiente, Front mantiene el guardado activo y consulta cada cinco segundos durante hasta cinco minutos adicionales. Tras tres lecturas sin resultado o fallidas, reenvía la misma mutación con idéntica solicitud y clave de idempotencia; Back consulta primero el resultado durable y conserva la reserva única antes de cualquier escritura. Una respuesta pendiente válida continúa por consultas. Conserva las confirmaciones y la decisión de correo. Al cerrar el editor o cambiar de grupo, detiene el seguimiento local; la operación del Back continúa con su control existente. Los resultados parciales reales y la incertidumbre persistente conservan su advertencia de revisión. Ver [revisión y límites](./handoff-seguimiento-guardado-revision.md).
+
+Evidencia y límites en el [handoff de guardado múltiple](./handoff-guardado-multiple-transparente.md). Desplegar Back antes de Front; no requiere DDL.

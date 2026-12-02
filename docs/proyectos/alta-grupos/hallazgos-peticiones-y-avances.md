@@ -1,0 +1,79 @@
+# Alta de grupos: hallazgos, peticiones y avances
+
+Fecha: 2026-12-02. Estado: **descubrimiento funcional y técnico**. Este documento reúne el contexto para elaborar posteriormente un plan; no es el plan de implementación ni autoriza a convertir propuestas en decisiones. El usuario pidió expresamente no asumir reglas.
+
+Fuentes de esta síntesis: [contexto recuperado](contexto-y-preguntas.md), [respuestas funcionales](respuestas-funcionales.md), [borrador de especificación](especificacion-borrador.md), análisis previo de la sesión de Back y revisión puntual del código. Las respuestas del usuario prevalecen sobre propuestas anteriores. Los ejemplos de pantalla aportados se recuperaron en `.work/alta-grupos/` como material local temporal.
+
+## 1. Petición y alcance
+
+Se busca crear grupos nuevos desde una pantalla integrada, tomando como referencia la captura de SIPLE 1 y reutilizando las capacidades y reglas de SIPLE Web. La intención es concentrar la información necesaria para que el proceso sea ágil una vez dominado, evitando duplicar funcionalidades.
+
+El primer punto de entrada será un botón flotante en **Grupos por materia**, en la ubicación señalada por el usuario. Si hay una materia seleccionada, se precarga; si no, el mismo flujo permite elegirla. La materia es obligatoria antes de guardar, pero no es obligatorio elegirla antes de capturar los demás datos. Debe quedar preparado un mecanismo reutilizable para invocarlo posteriormente desde pantallas de plantillas de horario; ese segundo punto de entrada no se implementará en la etapa inicial.
+
+La pantalla de referencia concentra materia, clave, datos generales, cupos, planes, notas, búsqueda de espacios, cuadrícula de ocupación y sesiones seleccionadas. El usuario pidió replicar su funcionamiento aprovechando lo ya construido en Web. No se asigna profesor durante esta alta.
+
+## 2. Reglas funcionales confirmadas
+
+### Acceso
+
+- Administradores y enlaces pueden crear grupos. El enlace solo puede crear grupos de materias de su departamento y está sujeto a la misma restricción de fechas que para editar espacios.
+- CSI no puede crear grupos. El administrador puede actuar fuera de la ventana de enlace y realizar todas las operaciones.
+- El código de edición de espacios consulta `Configuracion` con `PeriodoCorriendo=1` y `EnlaceEditarEspacios=1`. Es evidencia de la implementación existente de ese permiso; el diseño del alta deberá reutilizar la regla confirmada y verificar su integración.
+
+### Materias, datos iniciales y planes
+
+- Puede haber más de una materia; la primera agregada es la principal.
+- Al cambiar la materia se conservan planes, cupos, horarios y espacios, y cambia la nomenclatura del grupo.
+- Valores iniciales confirmados: idioma español, tipo reingreso y liberable sí.
+- Al iniciar se contemplan todos los planes del mismo nivel educativo; mensajes iniciales: ninguno. Las reglas de relación de cada plan con las materias requieren precisar los casos no respondidos, sin trasladar automáticamente los rellenos del editor actual.
+
+### Cupos y espacios
+
+- Es necesario un espacio para crear el grupo. `BLOQUEO` cuenta como espacio; `POR ASIGNAR` no. También se pueden usar `EN LINEA` y `VIDEOCONFERENCIA`.
+- Pueden seleccionarse espacios distintos y combinar sesiones presenciales y virtuales.
+- La capacidad menor de los espacios determina el cupo general de grupo y el reingreso. Por defecto, primer ingreso y complementarios son cero. Si el grupo es de tipo complementaria, cupo de grupo, reingreso y área complementaria toman el cupo del espacio.
+- Para espacios virtuales o sin capacidad física se indicó un valor predeterminado de 24. Los cupos se recalculan al momento de cambiar el espacio.
+- Los administradores parten de esas mismas reglas iniciales y pueden modificar los valores; los cupos de los enlaces son fijos según el espacio. Para ambos se aplican las validaciones existentes de la sección Cupos de edición, incluidas las relaciones entre cupos.
+- Durante el alta no se ofrece intercambio, ya que el grupo no tiene espacio anterior. La frase «Solo administradores» asociada a la pregunta sobre asignación manual y empalme requiere precisión sobre su alcance.
+- Si un espacio deja de estar disponible antes de guardar, el usuario indicó «Solo notificar»; falta precisar si el guardado continúa.
+
+### Clave, modalidad y finalización
+
+- La clave se genera automáticamente a partir de la base de grupo de la materia y la letra del horario, y se verifica al guardar. Solo el administrador puede modificarla. Si ya está ocupada, se utiliza la siguiente clave disponible.
+- Una base vacía o terminada en letra constituye un error y debe notificarse.
+- El usuario describió la regla para definir la letra como la **primera plantilla completa en salón**, es decir, dos sesiones en salón de una sola plantilla. Para grupos combinados se usa la sesión presencial; para grupos totalmente en línea se conserva `LN`.
+- Después de guardar se cierra la pantalla. La respuesta a la pregunta sobre correo, notificación y motivo fue «No, nada».
+
+## 3. Comparación y hallazgos del código
+
+| Capacidad | Hallazgo | Consecuencia para el trabajo posterior |
+| --- | --- | --- |
+| Captura de SIPLE 1 | `Siple2/Controles/AgregaGrupos.cs` reúne selección de espacios, sesiones y validación de cupos; `Siple2/FAgregarGrupos.cs` incorpora el flujo externo. | Usar la pantalla y el código como referencia funcional, diferenciando sus comportamientos de las reglas ya confirmadas para Web. |
+| Datos generales, cupos y mensajes | En Front existen `editar-generales`, `editar-cupos` y `editar-mensajes`. | Evaluar cómo reutilizar sus controles y validaciones con un borrador, sin exigir un grupo ya guardado. |
+| Materias y planes | Existe `editar-planes` y un editor de borrador de materias y planes. Su lectura actual parte de un grupo existente. | Separar lo reutilizable de lo que depende de lecturas y revisiones del grupo persistido. La composición inicial de los planes debe respetar la regla confirmada. |
+| Horarios y espacios | Existen `editar-espacios` y `plantilla-horarios`; la búsqueda actual de edición parte de un grupo existente. | Analizar la adaptación de la búsqueda, las sesiones y la validación para un grupo nuevo, reutilizando el comportamiento común. |
+| Nomenclatura | `Siple2/Clases/Grupos.cs`, `getGrupoHorarioBaseGrupo()`, identifica letras a partir de plantillas, cuenta sus apariciones y usa el primer día como preferencia. Devuelve `LN` para el tipo totalmente en línea. | La función inspeccionada no contiene una comprobación explícita de dos sesiones presenciales. Investigar si otra parte de SIPLE 1 selecciona previamente la plantilla completa; resolver el significado de «primera» con el usuario. La tabla de equivalencias observada está en el [borrador](especificacion-borrador.md). |
+| Persistencia MSSQL | La ruta agregada existente puede insertar o actualizar según la clave. | El diseño del alta debe evitar tratar una colisión como autorización para modificar un grupo existente. El mecanismo concreto aún no está definido. |
+| Persistencia Oracle | La ruta agregada moderna de edición presupone un grupo existente; hay código y procedimientos de alta que aún deben estudiarse para el nuevo flujo. | Identificar operaciones disponibles, comportamiento, relectura y manejo de errores antes de definir el contrato. No dar por probada una transacción integral. |
+| Vista y editor de planes | En una revisión previa se observó que la vista inicial y el editor pueden construir listas distintas: usan fuentes y criterios de relleno diferentes. | Investigar y acordar cómo se obtienen los planes iniciales para el alta; no asumir que cualquiera de las dos vistas actuales cumple por sí sola la regla de todos los planes del nivel. |
+
+## 4. Trabajo avanzado y estado
+
+- Se comparó la pantalla de SIPLE 1 con componentes, servicios y reglas de SIPLE Web. El resultado detallado y los requisitos aún no confirmados se conservaron en el [borrador de especificación](especificacion-borrador.md).
+- Se recuperaron las respuestas del usuario en [respuestas funcionales](respuestas-funcionales.md), manteniendo la numeración original. La lista de [preguntas originales](contexto-y-preguntas.md) permanece disponible para trazabilidad.
+- Se localizaron la lógica de nomenclatura en SIPLE 1 y la configuración utilizada por el permiso de edición de espacios en Web. La equivalencia exacta entre selección de plantilla completa y cálculo de letra sigue bajo investigación.
+- **El alta de grupos no está implementada.** No se ha aprobado un contrato ni un plan de ejecución para ella.
+- En una tarea separada, el agente de Back implementó cambios de Intercambio/Empalme en Front y Back. Siguen sin commit. El agente informó compilaciones correctas y 32 escenarios de Back; esa evidencia no se volvió a ejecutar al preparar este documento. Su existencia no define por sí sola las reglas de esas opciones durante el alta.
+
+## 5. Precisiones pendientes antes del plan
+
+1. **Orden de la plantilla completa.** Si hay dos plantillas completas en salón, ambas con sesiones lunes y miércoles, ¿«primera» significa la primera capturada o la de inicio más temprano? Ejemplo: se captura primero una plantilla de 11:00–13:00 y después otra de 9:00–11:00.
+2. **Cupo máximo.** Confirmar si el campo separado `cupo máximo` recibe inicialmente la misma capacidad que el cupo general. La respuesta sobre cupos no lo menciona expresamente.
+3. **Manual y empalme.** Confirmar si «Solo administradores» aplica a ambas opciones durante el alta y precisar las condiciones operativas correspondientes.
+4. **Disponibilidad al guardar.** Precisar si «solo notificar» ante un espacio que dejó de estar disponible permite guardar o detiene el alta.
+5. **Casos de nomenclatura.** Aclarar el comportamiento de horarios sin una plantilla completa en salón, el orden en empates, los espacios virtuales considerados para `LN` y cualquier excepción adicional. La regla de la primera plantilla completa expresada por el usuario es la referencia funcional; no reemplazarla con una interpretación de la función antigua.
+6. **Planes iniciales.** Precisar cómo asignar las materias y cupos de los planes del mismo nivel al crear, y cómo conservar lo ya capturado si se cambia la materia, sin presuponer que los rellenos existentes son equivalentes.
+7. **Reglas y datos adicionales.** Precisar los campos generales no mencionados, restricciones por materia/período/origen no contestadas expresamente, capacidad predeterminada cuando se mezclan espacios físicos y virtuales, y significado de los espacios especiales para cada perfil.
+8. **Contrato, permisos y persistencia.** Analizar por origen las operaciones realmente disponibles, las validaciones y la recuperación ante fallas antes de proponer un diseño; acordar cualquier regla funcional que no haya sido confirmada.
+
+Las preguntas son temas de descubrimiento, no decisiones ni tareas de implementación ya aprobadas. Las respuestas se documentarán antes de preparar el plan.
