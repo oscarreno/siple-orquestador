@@ -9,8 +9,8 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 5. Es indiferente cuándo se seleccione la materia, mientras no se permita guardar sin ella.
 6. Al cambiar de materia se conservan planes, cupos, horarios y espacios; cambia la nomenclatura del grupo.
 7. Valores iniciales: idioma español, tipo reingreso y liberable sí.
-8. Planes: todos los del mismo nivel educativo. Mensajes: ninguno.
-9. Se puede asignar más de una materia; la primera que se agrega es la principal.
+8. Todas las materias comparten una sola lista inicial de planes del nivel educativo. Se reutilizan las reglas de relación materia–plan de Edición de grupos. Si una secundaria es `SP` para un plan, esa secundaria es la materia asociada con ese plan. Mensajes iniciales: ninguno.
+9. Se puede asignar más de una materia. Por defecto, la primera materia de la lista es la principal. Tanto el administrador como el enlace pueden designar otra materia de la lista como principal; para enlaces sigue aplicando la restricción de departamento.
 10. La capacidad del espacio menor, bajo el tope indicado en la aclaración de cupos, se usa para el cupo general y el valor inicial de reingreso; primer ingreso y complementarios son cero. Para un grupo de tipo complementaria, cupo de grupo, reingreso y área complementaria tendrán el cupo del espacio.
 11. Entre espacios de distinta capacidad se usa la menor.
 12. Para espacios virtuales o sin capacidad física, por defecto 24.
@@ -62,6 +62,8 @@ El cupo de reingreso nunca excede el cupo máximo. Solo puede ser menor que el m
 - Si el alta se abre sin materia, se reutiliza el selector de materias de «Edición de grupos»; no se crea uno nuevo.
 
 ## Precisiones aún abiertas
+
+- Si las materias de un grupo tienen distintas horas semanales, mantener abiertas las dos alternativas: tomar solo las horas de la principal o considerar también las secundarias. No se ha definido cómo combinar las horas ni se ha aprobado una alternativa.
 
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
 - Precisar cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.

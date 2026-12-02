@@ -2,13 +2,15 @@
 
 Fecha: 2026-12-02. Estado: **descubrimiento funcional y técnico**. Este documento reúne el contexto para elaborar posteriormente un plan; no es el plan de implementación ni autoriza a convertir propuestas en decisiones. El usuario pidió expresamente no asumir reglas.
 
-Fuentes de esta síntesis: [contexto recuperado](contexto-y-preguntas.md), [respuestas funcionales](respuestas-funcionales.md), [borrador de especificación](especificacion-borrador.md), análisis previo de la sesión de Back y revisión puntual del código. Las respuestas del usuario prevalecen sobre propuestas anteriores. Los ejemplos de pantalla aportados se recuperaron en `.work/alta-grupos/` como material local temporal.
+Fuentes de esta síntesis: [contexto recuperado](contexto-y-preguntas.md), [respuestas funcionales](respuestas-funcionales.md), [borrador de especificación](especificacion-borrador.md), análisis previo de la sesión de Back y revisión puntual del código. Las respuestas del usuario prevalecen sobre propuestas anteriores. La captura de la pantalla de alta de SIPLE 1 está versionada en `referencias/`; la referencia de ubicación del botón sigue siendo material temporal.
 
 ## 1. Petición y alcance
 
 Se busca crear grupos nuevos desde una pantalla integrada, tomando como referencia la captura de SIPLE 1 y reutilizando las capacidades y reglas de SIPLE Web. La intención es concentrar la información necesaria para que el proceso sea ágil una vez dominado, evitando duplicar funcionalidades.
 
 El primer punto de entrada será un botón flotante en **Grupos por materia**, en la ubicación señalada por el usuario. Si hay una materia seleccionada, se precarga. Si el alta se abre sin materia, se reutiliza el selector de materias de «Edición de grupos»; no se crea uno nuevo. La materia es obligatoria antes de guardar, pero no es obligatorio elegirla antes de capturar los demás datos. Debe quedar preparado un mecanismo reutilizable para invocarlo posteriormente desde pantallas de plantillas de horario; ese segundo punto de entrada no se implementará en la etapa inicial.
+
+[Captura de referencia: Agregar Grupos en SIPLE 1](referencias/agregar-grupos-siple-1.png).
 
 La pantalla de referencia concentra materia, clave, datos generales, cupos, planes, notas, búsqueda de espacios, cuadrícula de ocupación y sesiones seleccionadas. El usuario pidió replicar su funcionamiento aprovechando lo ya construido en Web. No se asigna profesor durante esta alta.
 
@@ -25,10 +27,10 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 
 ### Materias, datos iniciales y planes
 
-- Puede haber más de una materia; la primera agregada es la principal.
+- Puede haber más de una materia. Por defecto, la primera materia de la lista es la principal. Tanto el administrador como el enlace pueden designar otra materia de la lista como principal; para enlaces sigue aplicando la restricción de departamento.
 - Al cambiar la materia se conservan planes, cupos, horarios y espacios, y cambia la nomenclatura del grupo.
 - Valores iniciales confirmados: idioma español, tipo reingreso y liberable sí.
-- Al iniciar se contemplan todos los planes del mismo nivel educativo; mensajes iniciales: ninguno. Las reglas de relación de cada plan con las materias requieren precisar los casos no respondidos, sin trasladar automáticamente los rellenos del editor actual.
+- Todas las materias comparten una sola lista inicial de planes del nivel educativo. Se reutilizan las reglas de relación materia–plan de Edición de grupos. Si una secundaria es `SP` para un plan, esa secundaria es la materia asociada con ese plan. Mensajes iniciales: ninguno.
 
 ### Cupos y espacios
 
@@ -65,7 +67,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 | Nomenclatura | `Siple2/Clases/Grupos.cs`, `getGrupoHorarioBaseGrupo()`, identifica letras a partir de plantillas, cuenta sus apariciones y usa el primer día como preferencia. Devuelve `LN` para el tipo totalmente en línea. | La función inspeccionada no contiene una comprobación explícita de dos sesiones presenciales. Investigar si otra parte de SIPLE 1 selecciona previamente la plantilla completa. No sustituir con esta función la prioridad y el orden cronológico ya confirmados por Oscar. La tabla de equivalencias observada está en el [borrador](especificacion-borrador.md). |
 | Persistencia MSSQL | La ruta agregada existente puede insertar o actualizar según la clave. | El diseño del alta debe evitar tratar una colisión como autorización para modificar un grupo existente. El mecanismo concreto aún no está definido. |
 | Persistencia Oracle | La ruta agregada moderna de edición presupone un grupo existente; hay código y procedimientos de alta que aún deben estudiarse para el nuevo flujo. | Identificar operaciones disponibles, comportamiento, relectura y manejo de errores antes de definir el contrato. No dar por probada una transacción integral. |
-| Vista y editor de planes | En una revisión previa se observó que la vista inicial y el editor pueden construir listas distintas: usan fuentes y criterios de relleno diferentes. | Investigar y acordar cómo se obtienen los planes iniciales para el alta; no asumir que cualquiera de las dos vistas actuales cumple por sí sola la regla de todos los planes del nivel. |
+| Vista y editor de planes | La vista inicial y el editor de grupos existentes pueden construir listas distintas. | Para el alta usar una sola lista inicial del nivel y las reglas de relación materia–plan de Edición de grupos; verificar qué componentes reutilizar. |
 
 ## 4. Trabajo avanzado y estado
 
@@ -79,7 +81,7 @@ La pantalla de referencia concentra materia, clave, datos generales, cupos, plan
 
 1. **Manual y empalme.** Confirmar si «Solo administradores» aplica a ambas opciones durante el alta y precisar las condiciones operativas correspondientes.
 2. **Casos de nomenclatura.** Aclarar el comportamiento de plantillas que mezclan tipos de espacio y empates no resueltos y cualquier excepción adicional. La regla de la primera plantilla completa expresada por el usuario es la referencia funcional; no reemplazarla con una interpretación de la función antigua.
-3. **Planes iniciales.** Precisar cómo asignar las materias y cupos de los planes del mismo nivel al crear, y cómo conservar lo ya capturado si se cambia la materia, sin presuponer que los rellenos existentes son equivalentes.
+3. **Horas con varias materias.** Si las materias de un grupo tienen distintas horas semanales, mantener abiertas las dos alternativas: tomar solo las horas de la principal o considerar también las secundarias. No se ha definido cómo combinar las horas ni se ha aprobado una alternativa.
 4. **Reglas y datos adicionales.** Precisar los campos generales no mencionados, restricciones por materia/período/origen no contestadas expresamente, capacidad predeterminada cuando se mezclan espacios físicos y virtuales, y significado de los espacios especiales para cada perfil.
 5. **Contrato, permisos y persistencia.** Analizar por origen las operaciones realmente disponibles, las validaciones y la recuperación ante fallas antes de proponer un diseño; acordar cualquier regla funcional que no haya sido confirmada.
 

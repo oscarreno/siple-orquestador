@@ -17,7 +17,7 @@ La síntesis para preparar después el plan está en [hallazgos, peticiones y av
 
 El [borrador recuperado](especificacion-borrador.md) contiene el análisis y propuestas, **no una especificación aprobada**. El agente anterior no implementó el alta. Identificó que los editores y la búsqueda actuales dependen de un grupo persistido y que hará falta adaptar capacidades compartidas para un borrador. En SIPLE 1 localizó la lógica de nomenclatura en `C:/SIPLE/Siple2/Clases/Grupos.cs`; sus equivalencias y casos de empate requieren revisión y confirmación antes de trasladarlos como reglas.
 
-Las dos imágenes aportadas por el usuario se recuperaron como material local temporal en `.work/alta-grupos/referencia-1.png` (ubicación del botón) y `.work/alta-grupos/referencia-2.png` (pantalla de SIPLE 1). No son parte de documentación versionada.
+La ubicación del botón se conserva como material temporal en `.work/alta-grupos/referencia-1.png`. La pantalla de SIPLE 1 sí está versionada: [Captura de referencia: Agregar Grupos en SIPLE 1](referencias/agregar-grupos-siple-1.png).
 
 ## Preguntas originales, conservando la numeración
 
