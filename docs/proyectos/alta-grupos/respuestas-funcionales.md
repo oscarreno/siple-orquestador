@@ -16,7 +16,7 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 12. Para espacios virtuales o sin capacidad física, por defecto 24.
 13. Los administradores parten de las mismas reglas iniciales y pueden modificar los cupos a voluntad. Para ambos perfiles se aplican las validaciones de la sección Cupos de la edición de grupos, incluyendo las relaciones entre cupo de grupo, reingreso y complementarios.
 14. Los cupos se recalculan al momento de cambiar el espacio.
-15. La clave se genera automáticamente y se verifica al guardar; solo un administrador puede modificarla.
+15. La clave del grupo se propone automáticamente y se verifica al guardar; solo un administrador puede modificarla. Hasta pulsar «Guardar», el grupo es un borrador y no se crea ningún registro.
 16. Una base vacía se notifica como error. Si la base termina en letra, se conserva tal cual y se añade el sufijo de horario, sin aviso ni error. Por ejemplo, base `RRR` y letra `E` dan `RRRE`. Oscar corrigió la regla para bases terminadas en letra el 2026-12-02.
 17. El usuario solicita un ejemplo antes de responder.
 18. El usuario indicó: «Según el código SIPLE 1, se calcula la plantilla completa, la primera plantilla completa en salón para definir la letra. Esto es dos sesiones en salón en una sola plantilla».
@@ -36,7 +36,8 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 - Lunes, miércoles y jueves de 13:00 a 15:00: lunes y jueves completan H; el miércoles no altera la letra. Lunes, miércoles y viernes de 09:00 a 11:00: lunes y miércoles completan D; el viernes es C2 y no completa C. Martes y jueves de 09:00 a 13:00: se completan E y G; manda E por ocurrir primero.
 - Martes y viernes de 13:00 a 15:00 en salón completan I. Una sesión adicional en laboratorio no cambia la letra. Aunque lunes y jueves de 13:00 a 15:00 completen H en laboratorio, manda I por estar completa en salón.
 
-- Si no se completa ninguna plantilla, se usa la letra de la primera sesión en salón según el horario final. Ejemplo: lunes `D1` y jueves `E2`, ambos de 09:00 a 11:00, dan `D`, no `S`.
+- Si no se completa ninguna plantilla, se usa la letra de la primera sesión que ocurre en la semana, sin dar prioridad al tipo de espacio. Ejemplo: lunes `D1` en laboratorio y jueves `E2` en salón, de 09:00 a 11:00, dan `D`.
+- Si el grupo tiene una sola sesión y es el sábado, la clave del grupo termina en `S`. Si es totalmente `EN LINEA` (asíncrono), conserva `LN`, aunque figure en sábado.
 
 ## Espacios y horas: aclaraciones del 2026-12-02
 
@@ -57,6 +58,6 @@ El cupo de reingreso nunca excede el cupo máximo. Solo puede ser menor que el m
 ## Precisiones aún abiertas
 
 - Aclarar el alcance de «Solo administradores» en la respuesta 22.
-- Precisar qué sucede cuando no se completa ninguna plantilla y no hay sesión en salón, cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.
+- Precisar cómo clasificar una plantilla que mezcla salón y otro tipo de espacio y cualquier empate no resuelto. La regla de `LN` para el grupo totalmente en línea se conserva.
 - La función `getGrupoHorarioBaseGrupo()` de SIPLE 1 inspeccionada cuenta las letras de las plantillas y usa el día menor como preferencia; no encontramos en esa función una comprobación explícita de dos sesiones presenciales. La regla funcional expresada por el usuario debe respetarse; se requiere examinar si otra parte de SIPLE 1 realiza esa selección antes de llamar a la función.
 - La respuesta 2 confirma el departamento, pero no resuelve de forma explícita otras restricciones por materia, período u origen incluidas en la pregunta original. Tampoco se han aprobado automáticamente las propuestas adicionales del borrador.
