@@ -10,6 +10,8 @@ El [plan de modernización selectiva](docs/proyectos/modernizacion-siple-1/plan-
 
 ## Organización
 
+SIPLE Web utiliza PrimeNG para los controles y las confirmaciones. Al descartar una captura, el diálogo conserva los datos si el usuario vuelve y enfoca inicialmente la opción que los conserva.
+
 - `docs/contratos/`: contratos compartidos de API, permisos y políticas.
 - `docs/cambioGrupos/`: historial de fases y decisiones del trabajo de cambios de grupos.
 - `docs/proyectos/<proyecto>/`: documentación vigente por proyecto. Por ejemplo, [edición de espacios](docs/proyectos/edicion-espacios/README.md).

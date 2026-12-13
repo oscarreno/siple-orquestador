@@ -1,0 +1,125 @@
+# Alta de grupos: seguimiento de implementación
+
+Actualizado el 12 de diciembre de 2026. Los repositorios oficiales de Front y Back contienen el formulario, las operaciones de creación y los ajustes de captura de [la especificación](referencias/implementacion-alta.md). La aceptación con escritura institucional en ambos orígenes sigue pendiente.
+
+## Contratos en integración
+
+- El catálogo de alta utiliza `catalogoAltaMateriasPlanes` para obtener materias, programas y áreas sin exigir un grupo persistido. El contrato completo se está coordinando entre Front y Back.
+- `GrupoActualizado` podrá incluir `creado: true` y `departamento` opcional para identificar un grupo recién creado. Para Oracle, el departamento corresponde al área de trabajo real del grupo, no necesariamente a la materia.
+
+## Refresco de vistas
+
+Front consume el aviso de creación después de releer el grupo, e incorpora o vuelve a consultar las listas pertinentes. Si no se conoce el departamento, el reporte afectado se consulta de nuevo. Las modificaciones en otras vistas existentes y el comportamiento con dos sesiones reales siguen pendientes de prueba integrada.
+
+El 2026-12-03 se ejecutó en la copia aislada del Front la suite `npx.cmd ng test --watch=false --browsers=ChromeHeadlessSinGpu --main=src/app/testing/edicion-espacios-test-main.ts --ts-config=tsconfig.edicion-espacios-spec.json --include=src/app/services/grupos-realtime-sync.service.spec.ts --progress=false`: 255 pruebas aprobadas, incluidos el anuncio tras la lectura, las respuestas fuera de orden y la reutilización de una clave eliminada. La compilación `npx.cmd ng build --configuration production --progress=false` fue correcta para una revisión previa; registró una advertencia existente de CommonJS por `exceljs`. Es necesario repetir las verificaciones al integrar todos los cambios.
+
+## Oracle: evidencia preliminar
+
+`SIPF1_ALTAGRUPO2` busca por período y clave truncada a nueve caracteres. La línea 71 elige entre inserción y actualización. La 121 obtiene el identificador insertado y la 177 confirma el encabezado y los cambios en sus dependencias. Hay otra confirmación en la línea 205.
+
+El Back contiene una ruta interna en `src/clases/AltaGrupoOracle.ts`. Abre una transacción `SERIALIZABLE` en una conexión dedicada, consulta la clave y solo invoca la función si estaba libre en esa instantánea. Registra el intento antes de la llamada. Ante un error, recupera un punto de guardado para distinguir un rechazo anterior al primer `COMMIT` de un resultado desconocido. Si detecta contención de clave y pudo revertir al punto de guardado, relee la clave desde una nueva transacción. El procedimiento y la comprobación inicial comparten la instantánea hasta el primer `COMMIT`. [Aislamiento de transacciones en Oracle](https://docs.oracle.com/en/database/oracle/oracle-database/21/cncpt/data-concurrency-and-consistency.html)
+
+El 3 de diciembre, la prueba temporal `node -r ts-node/register/transpile-only pruebas/comprobar-colision-lectura.ts` detectó una clave existente en la base de pruebas usando la ruta real. El adaptador de la prueba solo permitía la instrucción de aislamiento y la lectura de clave. La consulta de versiones de fila devolvió `ORA-01031`. Falta probar con dos escritores y con pérdida real de respuesta. La recuperación debe basarse en el registro de la operación y mantener el resultado incierto cuando no se pueda atribuir la escritura.
+
+## Formulario y validación del 3 de diciembre de 2026
+
+El formulario standalone de Front incluye la selección de materias y planes, las notas, la captura de cupos y horarios y la cuadrícula de ocupación. La búsqueda invalida respuestas pendientes al cambiar los bloques o el espacio. La cuadrícula filtra las sesiones por el salón elegido, incluso para grupos con varios salones. Se puede reemplazar la principal, quitar la anterior y seguir agregando materias.
+
+El Back expone `permisoAltaGrupo`, `catalogoAltaMateriasPlanes` y `espaciosAlta`. El validador recibe las horas semanales de catálogo y los intervalos de plantilla. Para el enlace verifica el departamento, la ventana, el bloque y las reglas de cupo. El origen de la carga semanal común sigue pendiente de definición.
+
+| Entorno | Comando | Resultado |
+| --- | --- | --- |
+| Front, copia de integración | `.\node_modules\.bin\ng.cmd test --watch=false --browsers=ChromeHeadlessSinGpu --karma-config=karma.alta.conf.js --main=src/app/testing/alta-grupos-test-main.ts --ts-config=tsconfig.alta-grupos-spec.json --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --progress=false` | 12 pruebas aprobadas. Tres interactúan con el formulario renderizado, incluyendo selección en par, descarte de una búsqueda tardía y ocupación de un salón. |
+| Front, copia de integración | `.\node_modules\.bin\ng.cmd build --configuration production --progress=false` | Compilación correcta. Advertencias de navegadores, CommonJS de `exceljs` y hoja de estilo `layout-light.css` ausente en la copia de compilación. La revisión visual manual sigue pendiente. |
+| Back, copia de integración | `.\node_modules\.bin\tsc.cmd --noEmit` | Correcto, incluida la ruta interna de Oracle. |
+| Back, copia de integración | `node -r ts-node/register/transpile-only pruebas/validate-alta-grupo.ts` | Pasaron las comprobaciones de rol, departamento, cupo, carga y horario de plantilla. |
+| Back, copia de integración | `node -r ts-node/register/transpile-only pruebas/validate-alta-mssql-control.ts` | Comprobó el orden de la protección de clave y las escrituras en el SQL generado. La conexión fue simulada. |
+| Back, copia de integración | `node -r ts-node/register/transpile-only pruebas/validate-alta-oracle.ts` | Comprobó colisión, rechazo anterior al primer commit, pérdida de respuesta y orden de las operaciones con conexión simulada. |
+
+Queda pendiente integrar la propuesta de clave, la entrada desde Grupos por materia y el guardado completo del borrador para ambos orígenes. La aceptación de la creación, la persistencia de los detalles y el refresco entre usuarios requiere pruebas de extremo a extremo.
+
+## Avance del 4 de diciembre de 2026
+
+El formulario avisa de la diferencia de cupo cuando el administrador desactiva el ajuste al espacio. Al cancelar, distingue un formulario vacío de uno con datos capturados. La suite del Front indicada arriba pasó con 13 pruebas tras incorporar el caso de descarte.
+
+El Back calcula el primer consecutivo libre dentro del período y origen. La clave sin número corresponde al primer grupo y la primera alternativa termina en `2`, según el ejemplo de CLA-01. La columna de MSSQL admite diez caracteres y la rutina de Oracle recibe nueve efectivos. En P2025 se comprobó mediante lecturas de ambos orígenes que, partiendo de una clave existente, la alternativa propuesta estaba libre. Comandos ejecutados en la copia del Back: `node -r ts-node/register/transpile-only pruebas/consultar-consecutivo-lectura.ts` y `node -r ts-node/register/transpile-only pruebas/validate-clave-alta.ts`. El primero es un diagnóstico temporal de solo lectura.
+
+El guardado interno MSSQL reintenta con otro consecutivo solo si la transacción identifica una colisión. Conserva la identidad del borrador aunque cambie la candidata y recupera la clave que se confirmó. La comprobación activa utiliza la misma clave de operación. Si el envío todavía no ha alcanzado la base, registra el intento como descartado para impedir una escritura tardía después de autorizar otro intento. Se ejecutaron `node -r ts-node/register/transpile-only pruebas/validate-alta-mssql-control.ts`, `npm.cmd run validar:guardar-grupo` y `.\node_modules\.bin\tsc.cmd --noEmit`. Las pruebas de escritura usan una conexión simulada.
+
+La UI aún requiere conectar el cálculo de la letra por horario, el acceso desde Grupos por materia, las operaciones GraphQL de creación y comprobación y la navegación posterior. Sigue pendiente verificar el alta completa con escritura real en cada origen.
+
+## Integración del 7 de diciembre de 2026
+
+Desde «Grupos por materia», el botón de alta consulta el permiso y abre el borrador con el contexto seleccionado. El Front llama a `propuestaClaveAlta`, `ocupacionSesionesAlta`, `altaGrupo` y `comprobarAltaGrupo`. La respuesta identifica el origen, el período y la clave que se asignó. Si se pierde la respuesta se consulta el mismo intento. La UI conserva el borrador mientras el resultado es incierto.
+
+En MSSQL, la inserción y el registro del intento comparten transacción. En Oracle, el encabezado devuelve el identificador que se usa para las materias, los planes y las sesiones. Se conserva el resultado de creación si falla un horario y se identifica el día, las horas y el espacio afectados. La protección de espacios para enlaces vincula la selección libre a usuario, origen, período y horario. Los dos orígenes verifican la ocupación otra vez al guardar y permiten confirmar una ocupación sobrevenida.
+
+| Entorno y comando | Evidencia obtenida |
+| --- | --- |
+| Back oficial · `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` | Ejecución por GraphQL con conexiones simuladas. En MSSQL hubo aviso de ocupación, elección del siguiente consecutivo y una sola escritura al repetir el intento. En Oracle se conservó el alta y el aviso de la sesión rechazada tras comprobar y repetir el intento. |
+| Back oficial · `.\node_modules\.bin\tsc.cmd --noEmit` | Compilación correcta. |
+| Back oficial · `node -r ts-node/register/transpile-only pruebas/validate-alta-grupo.ts` y `node -r ts-node/register/transpile-only pruebas/validate-comprobante-alta.ts` | Pasaron los casos de roles, horarios, cupos y comprobación de la selección de espacio. |
+| Back de integración · `node -r ts-node/register/transpile-only pruebas/contrato-alta-front.ts` | Los siete documentos GraphQL del formulario y sus variables pasaron la validación contra el esquema. |
+| Back de integración · `node -r ts-node/register/transpile-only pruebas/validate-busqueda-espacios-oracle.ts --oracle` con la configuración del entorno cargada | Oracle ejecutó SELECT con datos sintéticos. Para las búsquedas MSSQL se incluye una actividad y un grupo de otro período y se excluye el grupo Oracle del período seleccionado. Pasaron también los escenarios previos de ocupación. |
+| Front de integración · comando de Karma de la sección del 3 de diciembre | Pasaron 16 pruebas del borrador, materiales curriculares, formulario y comprobación, antes de los ajustes de captura del 7 de diciembre. |
+| Front de integración · `.\node_modules\.bin\ng.cmd build --configuration production --progress=false` | Compilación correcta. Persisten las advertencias de Browserslist, CommonJS de `exceljs` y la ruta de `layout-light.css` en la copia de compilación. |
+
+Las consultas de catálogo de solo lectura devolvieron `HorasTeoricas`, `HorasLaboratorio`, `HorasBCD` y `HorasTIE` en las dos fuentes. Falta confirmar qué campo o suma representa la carga semanal. La regla funcional ya está acordada: si las materias tienen cargas distintas el enlace elige libremente. Hasta disponer del cálculo, el Back devuelve un aviso a los enlaces si no puede validar una carga síncrona. Los administradores y la sesión asíncrona en línea se validan por sus reglas propias.
+
+Para el cierre queda ejecutar el alta con datos de prueba autorizados, releer grupo, principal, planes y horarios en cada origen y observar el aviso en otra sesión. Los ejemplos de grupos autorizados para probar la edición no identifican materias y espacios de prueba para una nueva alta.
+
+## Captura y búsqueda de espacios del 11 de diciembre de 2026
+
+El formulario reutiliza la cuadrícula de Grupos por espacio para mostrar los grupos y las reservas del salón seleccionado. La tabla abre con los filtros «Salón» y «Libre». La asignación manual permite buscar varios horarios juntos. Al cambiar de modo o modificar los horarios se descartan los resultados anteriores.
+
+El período y las notas se expanden desde sus enlaces. El editor de mensajes conserva las notas al contraerlo y el contador desaparece al borrar la última. Los cuatro cupos de captura se muestran juntos y el alta envía 999 como cupo máximo. La confirmación de descarte usa PrimeNG y «Volver» conserva el borrador. La convención está en [las instrucciones del repositorio](../../../AGENTS.md) y en [la descripción del proyecto](../../../README.md).
+
+| Entorno | Comando | Resultado |
+| --- | --- | --- |
+| Front de integración | Comando de Karma de la sección del 3 de diciembre | 21 pruebas aprobadas, incluidas la ocupación al cambiar de salón, la selección individual con Ctrl, tres sesiones manuales en una búsqueda, los filtros y el orden de la tabla, el descarte y las notas. |
+| Front de integración | `.\node_modules\.bin\ng.cmd test --watch=false --browsers=ChromeHeadlessSinGpu --karma-config=karma.entrada.conf.js --main=src/app/testing/entrada-alta-test-main.ts --ts-config=tsconfig.entrada-alta-spec.json --include=src/app/modules/grupos/pages/grupos-materia/grupos-materia-alta.spec.ts --progress=false` | Pasaron las cinco pruebas de entrada desde Grupos por materia. |
+| Front oficial | `npm.cmd run build` | Compilación de producción correcta. Angular informó advertencias de compatibilidad de navegadores y de la dependencia CommonJS de `exceljs`. |
+| Front de integración | `node capturar-alta.cjs` con la prueba visual de Karma activa | Se inspeccionó el formulario renderizado en Chrome en tema claro y oscuro con una materia de ejemplo. |
+| Back oficial | `.\node_modules\.bin\tsc.cmd --noEmit` | Compilación correcta. |
+| Back oficial | `node -r ts-node/register/transpile-only pruebas/validate-datos-alta.ts` | Tipos, idiomas, cupo máximo y notas verificados con los dos orígenes simulados. |
+| Back oficial | `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` y `node -r ts-node/register/transpile-only pruebas/validate-alta-mssql-control.ts` | Pasaron los escenarios de persistencia simulada, incluidas las notas y la repetición de la misma operación. |
+
+Para la aceptación integral siguen pendientes la fórmula institucional de horas semanales, una alta real de prueba por origen con relectura y la comprobación con dos usuarios simultáneos.
+
+## Guardado y avisos de alta del 12 de diciembre de 2026
+
+El Back acepta los idiomas tal como los envía el formulario y los guarda con la grafía del catálogo. `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` verificó en el Back oficial el envío de «ESPAÑOL» para MSSQL y «FRANCÉS» para Oracle con conexiones simuladas. También pasó `.\node_modules\.bin\tsc.cmd --noEmit`.
+
+«Grupos por espacio» procesa cada alta del salón abierto aunque coincidan varios avisos. El formulario también incorpora el grupo a la cuadrícula de ocupación y evita duplicarlo si recibe el aviso repetido. El comando de Karma de la sección del 3 de diciembre pasó 22 pruebas, incluidas ambas comprobaciones con avisos simulados. A16 sigue pendiente con dos sesiones reales.
+
+`npm.cmd run build` compiló el Front oficial con los cambios de ocupación. La comprobación de CSS no encontró variables indefinidas. Angular mantuvo las advertencias de navegadores y de `exceljs`.
+
+El Back oficial pasó las comprobaciones `validate-alta-grupo`, `validate-nomenclatura-alta`, `validate-comprobante-alta`, `validate-control-alta-oracle`, `validate-alta-oracle` y `validate-clave-alta`. Se ejecutaron con `node -r ts-node/register/transpile-only pruebas/<comprobación>.ts`.
+
+Para ESP-03 y A06, el servidor valida la familia del catálogo cuando un enlace elige dos bloques síncronos de plantillas con pareja. `node -r ts-node/register/transpile-only pruebas/validate-alta-grupo.ts` comprobó el caso de lunes en salón y miércoles en videoconferencia, el rechazo de lunes con jueves y la excepción de administrador. La prueba suministra la carga semanal y los bloques mediante datos de ejemplo. El caso completo sigue pendiente con el catálogo institucional. También pasó `.\node_modules\.bin\tsc.cmd --noEmit` en el Back oficial.
+
+Para CUP-03, el formulario y el servidor rechazan un cupo de reingreso mayor al general, igual que en Edición de grupos. Se probó con cupo general de 18, reingreso de 24 y máximo de 999. Pasaron las 22 pruebas del Front, `node -r ts-node/register/transpile-only pruebas/validate-alta-grupo.ts` para ambos roles y `.\node_modules\.bin\tsc.cmd --noEmit` en la copia de integración. Los archivos probados se incorporaron a los dos repositorios oficiales.
+
+Después de guardar en Oracle, el alta relee la materia principal y las relaciones activas de materia, programa y cupo. Si Oracle devuelve una asignación distinta, el resultado avisa que se deben revisar los planes del grupo creado. `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` pasó con un procedimiento simulado que respondió correctamente y una relectura que devolvió el plan faltante como ausente. El aviso se conservó al comprobar y repetir la operación. También pasó `.\node_modules\.bin\tsc.cmd --noEmit` en la copia de integración. Sigue pendiente la relectura con datos institucionales autorizados.
+
+Una consulta Oracle de solo lectura reprodujo el rechazo al encontrar dos registros con la misma clave de período. El alta ahora usa el ID configurado en el catálogo de SIPLE y comprueba que Oracle lo reconozca para esa clave. La consulta corregida devolvió una sola área de trabajo para el caso reportado. El formulario conserva el motivo que devuelve GraphQL cuando la comprobación confirma que el grupo no se creó. Pasaron las 23 pruebas de alta del Front en la copia de integración y `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` y `.\node_modules\.bin\tsc.cmd --noEmit` en el Back oficial. La consulta a Oracle se limitó a lectura.
+
+Los errores de guardado se muestran en un diálogo de PrimeNG que permite volver a la captura. Cuando Oracle rechaza el encabezado, el Back registra la excepción original y devuelve su código Oracle al formulario cuando está disponible. Al comprobar el mismo intento se recupera el aviso registrado. Pasaron 23 pruebas del Front en Karma, `validate-alta-oracle.ts`, `validate-control-alta-oracle.ts`, `validate-flujo-alta.ts` con `node -r ts-node/register/transpile-only` y `.\node_modules\.bin\tsc.cmd --noEmit` en la copia de integración. Queda pendiente capturar el código de la excepción de un nuevo intento real.
+
+El diálogo de alta se puede maximizar. «Datos del grupo» y la búsqueda ocupan la columna izquierda. Las sesiones y la ocupación ocupan la derecha. Los cupos aparecen en texto y el lápiz abre los campos de edición. «Agregar sesión EN LÍNEA» agrega el sábado de 16:00 a 20:00 al borrador y usa el filtro opcional `espacio` de `espaciosAlta` para validar solo ese espacio del catálogo. La prueba del Back oficial `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` confirmó que el atajo virtual evita la consulta de ocupación. También pasó `.\node_modules\.bin\tsc.cmd --noEmit`.
+
+El separador guarda el ancho de las columnas en el navegador. La tabla de resultados reserva espacio para aproximadamente nueve filas y permite leer con un tooltip las claves largas que aparecen truncadas. «Agregar espacio seleccionado» queda debajo de los resultados, a la derecha. «Asignación manual» comparte el encabezado de búsqueda. En los datos generales, «Liberable» va después de «Tipo» y el lápiz verde queda a la derecha de los cupos. El selector de tipo abre un panel que se ajusta al texto de las opciones.
+
+El comando de Karma de la sección del 3 de diciembre pasó 25 pruebas en la copia de integración, incluida la restauración del ancho guardado. Se revisaron en Chrome el formulario, la cuadrícula de selección y la tabla con 15 espacios de ejemplo en tema claro y oscuro.
+
+El diálogo de empalmes muestra el espacio, el día y el horario propuesto junto con los grupos, reservas o actividades que coinciden. Al pulsar «Continuar», la mutación recibe únicamente los campos de `SesionAltaInput` para cada confirmación. `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` reprodujo el rechazo por `__typename` y pasó al enviar los datos sin ese campo. Las 26 pruebas del Front incluyeron aceptar el empalme inicial, confirmar otro detectado al guardar y finalizar el alta simulada. Se revisó el diálogo en tema claro y oscuro. «Cupos» comparte el tamaño y peso de «Datos del grupo».
+
+«Administrar materias» usa el mismo botón de lápiz que los cupos. «Captura de Notas» conserva su texto y contador con un lápiz. Frente a `ORA-08177` durante el alta Oracle, el Back reintenta hasta dos veces con una transacción nueva cuando el rollback queda confirmado y la clave sigue libre. Se mantiene el mismo intento registrado. Si el conflicto persiste, el formulario conserva la captura. `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` y `node -r ts-node/register/transpile-only pruebas/validate-alta-oracle.ts` pasaron con conexiones simuladas, igual que `.\node_modules\.bin\tsc.cmd --noEmit` y las 26 pruebas de Karma. Falta verificar la recuperación en un alta institucional real.
+
+El 12 de diciembre de 2026 el alta incorporó el selector de modificadores de Edición de grupos junto a «Captura de Notas». El botón azul de planta baja aplica ese filtro al buscar espacios como enlace. Los administradores conservan acceso a cualquier espacio. El alta registra `Grupo.Discapacidad` en MSSQL y `|PB|` en el mensaje del grupo en Oracle. Los atajos virtuales siguen disponibles con planta baja activada. «VIDEOCONFERENCIA» usa la selección de plantilla o de captura manual y «EN LÍNEA» agrega el sábado de 16:00 a 20:00.
+
+MSSQL rechazaba la consulta del catálogo de espacios porque pedía columnas con nombres de Oracle. Tras corregirla, la consulta de solo lectura en P2027 para lunes y miércoles de 09:00 a 11:00 devolvió 34 salones libres y uno al filtrar planta baja. La consulta puntual de VIDEOCONFERENCIA devolvió el espacio libre. No se guardaron grupos institucionales.
+
+Se revisaron los controles en Chrome en tema claro y oscuro. El comando de Karma de la sección del 3 de diciembre pasó 28 pruebas en la copia de integración y `npm.cmd run build` compiló el Front oficial. En el Back oficial pasaron `.\node_modules\.bin\tsc.cmd --noEmit` y las comprobaciones `validate-alta-grupo`, `validate-flujo-alta`, `validate-datos-alta`, `validate-alta-mssql-control` y `validate-alta-oracle` con `node -r ts-node/register/transpile-only pruebas/<comprobación>.ts`. El guardado de modificadores y planta baja se comprobó con ambos orígenes simulados.
+
+El 13 de diciembre de 2026 se dejó solo el icono en el botón de planta baja, con su estado visual y accesible. El comando de Karma de la sección del 3 de diciembre pasó las 28 pruebas de alta.
