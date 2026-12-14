@@ -1,6 +1,6 @@
 # Alta de grupos: seguimiento de implementación
 
-Actualizado el 12 de diciembre de 2026. Los repositorios oficiales de Front y Back contienen el formulario, las operaciones de creación y los ajustes de captura de [la especificación](referencias/implementacion-alta.md). La aceptación con escritura institucional en ambos orígenes sigue pendiente.
+Actualizado el 14 de diciembre de 2026. Los repositorios oficiales de Front y Back contienen el formulario, las operaciones de creación y los ajustes de captura de [la especificación](referencias/implementacion-alta.md). La aceptación con escritura institucional en ambos orígenes sigue pendiente.
 
 ## Contratos en integración
 
@@ -123,3 +123,11 @@ MSSQL rechazaba la consulta del catálogo de espacios porque pedía columnas con
 Se revisaron los controles en Chrome en tema claro y oscuro. El comando de Karma de la sección del 3 de diciembre pasó 28 pruebas en la copia de integración y `npm.cmd run build` compiló el Front oficial. En el Back oficial pasaron `.\node_modules\.bin\tsc.cmd --noEmit` y las comprobaciones `validate-alta-grupo`, `validate-flujo-alta`, `validate-datos-alta`, `validate-alta-mssql-control` y `validate-alta-oracle` con `node -r ts-node/register/transpile-only pruebas/<comprobación>.ts`. El guardado de modificadores y planta baja se comprobó con ambos orígenes simulados.
 
 El 13 de diciembre de 2026 se dejó solo el icono en el botón de planta baja, con su estado visual y accesible. El comando de Karma de la sección del 3 de diciembre pasó las 28 pruebas de alta.
+
+El 14 de diciembre de 2026 se limitó la edición de cupos del alta para enlaces a Complementaria. El Front conserva ese valor al cambiar sesiones y el Back valida los otros cupos contra la capacidad calculada. También se corrigió el prefijo `ITE` en la generación automática. Una consulta de solo lectura para la materia de la captura en O2026 comprobó que la base `ITE3550` pertenece a ESI y propone `ESI3550P` para el bloque P.
+
+Pasaron 29 pruebas de Karma con el comando de la sección del 3 de diciembre en la copia de integración. El nuevo caso cubre la edición exclusiva de Complementaria y su envío al guardar después de agregar otra sesión. En el Back oficial pasaron `.\node_modules\.bin\tsc.cmd --noEmit` y `node -r ts-node/register/transpile-only pruebas/<prueba>.ts` para `validate-alta-grupo`, `validate-nomenclatura-alta`, `validate-clave-alta` y `validate-flujo-alta`.
+
+El alta ahora recibe `horasSemanales` del catálogo. Cuando el catálogo confirma cero horas de laboratorio, usa la carga teórica semanal registrada. Para materias con laboratorio o datos incompletos sigue pendiente confirmar una fórmula institucional única. En esos casos, si no hay una regla aplicable que permita continuar, el aviso identifica las materias y dirige al enlace a un administrador. Cuando la carga está definida, el aviso compara el horario capturado con la carga esperada e indica cuánto agregar o quitar.
+
+Con el catálogo Oracle de solo lectura, la prueba de `24577` obtuvo 4 h y verificó la aceptación de dos bloques de 2 h y el aviso de agregar 2 h al capturar solo uno. Pasaron 31 pruebas de Karma en la copia de integración con el comando de la sección del 3 de diciembre y con `alta-grupo-borrador.spec.ts` como inclusión adicional. En el Back oficial pasaron `.\node_modules\.bin\tsc.cmd --noEmit` y `node -r ts-node/register/transpile-only pruebas/<prueba>.ts` para `validate-materias-nombre-directo`, `validate-alta-grupo` y `validate-flujo-alta`.

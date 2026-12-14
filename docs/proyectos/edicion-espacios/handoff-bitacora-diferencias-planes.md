@@ -11,3 +11,17 @@ Cada materia referida se identifica una sola vez por entrada mediante su clave y
 Validación en copia aislada del Front: `npx.cmd ng test --watch=false --browsers=ChromeHeadlessSinGpu --main=src/app/testing/edicion-espacios-test-main.ts --ts-config=tsconfig.edicion-espacios-spec.json --include=src/app/components/editar-grupo/bitacora/bitacora-materias-planes.spec.ts --progress=false`: 252 pruebas aprobadas. El archivo de entrada de pruebas y la configuración mencionados pertenecen a la copia de validación local.
 
 `npx.cmd ng build --configuration production --progress=false`: compilación correcta, con advertencia de optimización por la dependencia CommonJS `exceljs`. Queda pendiente la revisión visual con una bitácora real en la aplicación.
+
+## Elementos sin cambios del 14 de diciembre de 2026
+
+El visor compara las colecciones de «Antes» y «Después» y retira los elementos comunes en ambos lados, incluso si cambia su orden. Aplica a planes compartidos, sesiones y mensajes. Oculta la entrada cuando todos los elementos coinciden y mantiene los valores registrados bajo «Ver valor original». Si el registro está recortado, indica que la comparación no está disponible y deja el original en el desplegable.
+
+`npm.cmd run build` compiló el Front oficial con estos cambios.
+
+En la copia de integración pasaron 24 pruebas en Chrome con `ng test --watch=false --browsers=ChromeHeadlessSinGpu --karma-config=karma.alta.conf.js --main=src/app/testing/bitacora-elementos-test-main.ts --ts-config=tsconfig.bitacora-elementos-spec.json --include=src/app/components/editar-grupo/bitacora/bitacora-valor.component.spec.ts --include=src/app/components/editar-grupo/bitacora/bitacora-materias-planes.spec.ts --include=src/app/testing/bitacora-elementos-integracion.spec.ts --progress=false`. Las pruebas cubren mensajes agregados, planes reordenados, elementos repetidos, registros recortados y la vista conjunta de planes, mensajes y sesiones.
+
+## Mayúsculas en los avisos para alumnos del 14 de diciembre de 2026
+
+El convertidor HTML de la lectura del editor ponía en mayúsculas los encabezados de los avisos `POPUP` por defecto. La lectura de Oracle y la bitácora confirmaron la diferencia en un aviso ya guardado. Se desactivó esa opción y el guardado conserva el HTML original cuando el aviso sigue teniendo el mismo texto. Los avisos editados se guardan con el texto capturado.
+
+En el Back oficial pasaron `.\node_modules\.bin\tsc.cmd --noEmit` y `node -r ts-node/register/transpile-only pruebas/<prueba>.ts` con `validate-grupo-cambios-v1`, `validate-auditoria-servidor`, `validate-guardarGrupo` y `validate-flujo-alta`. Las consultas institucionales fueron de solo lectura.
