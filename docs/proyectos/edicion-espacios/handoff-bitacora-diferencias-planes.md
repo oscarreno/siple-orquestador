@@ -25,3 +25,5 @@ En la copia de integración pasaron 24 pruebas en Chrome con `ng test --watch=fa
 El convertidor HTML de la lectura del editor ponía en mayúsculas los encabezados de los avisos `POPUP` por defecto. La lectura de Oracle y la bitácora confirmaron la diferencia en un aviso ya guardado. Se desactivó esa opción y el guardado conserva el HTML original cuando el aviso sigue teniendo el mismo texto. Los avisos editados se guardan con el texto capturado.
 
 En el Back oficial pasaron `.\node_modules\.bin\tsc.cmd --noEmit` y `node -r ts-node/register/transpile-only pruebas/<prueba>.ts` con `validate-grupo-cambios-v1`, `validate-auditoria-servidor`, `validate-guardarGrupo` y `validate-flujo-alta`. Las consultas institucionales fueron de solo lectura.
+
+El visor de `materiasPlanes` coloca el nombre junto a la primera referencia de cada materia. Una alta muestra «Sin relación» en «Antes» y «Agregada» seguida de la clave y el nombre en «Después». La materia eliminada se identifica en «Antes». Pasaron 26 pruebas en Chrome con el comando de la sección «Elementos sin cambios», incluidos el caso reportado y una eliminación con traslado de planes.
