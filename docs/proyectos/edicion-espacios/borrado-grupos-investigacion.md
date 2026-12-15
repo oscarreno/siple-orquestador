@@ -107,6 +107,10 @@ En Back pasaron `node pruebas/validate-bitacora-borrado-oracle.cjs`, `node prueb
 
 La animación de entrada de las celdas del horario tenía prioridad sobre el desvanecimiento de borrado. Se ajustó la regla de la plantilla para que las sesiones eliminadas se desvanezcan durante dos segundos antes de retirarse.
 
+El 15 de diciembre de 2026 se corrigió Ocupación de espacios para aplicar cada cambio de grupo que llegue por socket. La vista comparte la lectura del grupo con el servicio de sincronización. Si el aviso llega durante una lectura del horario, se aplica al terminar esa lectura. Un cambio de espacio incorpora el grupo al salón de destino o lo retira del salón anterior.
+
+Pasó `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit` en Front. En la copia de integración pasaron 10 casos con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/modules/grupos/pages/grupos-espacio/grupos-espacio-alta.spec.ts --include=src/app/services/grupos-realtime-sync.service.spec.ts --include=src/app/components/plantilla-horarios/plantilla-horarios.component.spec.ts`. Las pruebas simularon avisos consecutivos, entrada a B-109 y salida del salón.
+
 En la copia aislada de Front pasaron `node node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json`, `node node_modules/eslint/bin/eslint.js src/app/components/plantilla-horarios/plantilla-horarios.component.spec.ts` y `node node_modules/@angular/cli/bin/ng.js test mirage --watch=false --browsers=ChromeHeadlessSinGpu --main=src/app/testing/edicion-espacios-test-main.ts --ts-config=tsconfig.edicion-espacios-spec.json --include=src/app/components/editar-grupo/editar-grupo-notificacion.component.spec.ts --progress=false`: 83 pruebas. La entrada de esa copia incluyó la prueba del horario, que comprueba la duración CSS y la permanencia de dos sesiones hasta completar el tiempo. Queda pendiente la validación integrada con usuarios conectados.
 
 ## Horarios con inscritos en edición de espacios (2026-11-26)

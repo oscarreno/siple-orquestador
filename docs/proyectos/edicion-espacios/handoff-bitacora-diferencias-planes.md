@@ -27,3 +27,9 @@ El convertidor HTML de la lectura del editor ponía en mayúsculas los encabezad
 En el Back oficial pasaron `.\node_modules\.bin\tsc.cmd --noEmit` y `node -r ts-node/register/transpile-only pruebas/<prueba>.ts` con `validate-grupo-cambios-v1`, `validate-auditoria-servidor`, `validate-guardarGrupo` y `validate-flujo-alta`. Las consultas institucionales fueron de solo lectura.
 
 El visor de `materiasPlanes` coloca el nombre junto a la primera referencia de cada materia. Una alta muestra «Sin relación» en «Antes» y «Agregada» seguida de la clave y el nombre en «Después». La materia eliminada se identifica en «Antes». Pasaron 26 pruebas en Chrome con el comando de la sección «Elementos sin cambios», incluidos el caso reportado y una eliminación con traslado de planes.
+
+## Avisos equivalentes del 15 de diciembre de 2026
+
+El visor compara los avisos `POPUP` por su texto legible y las referencias a ligas e imágenes. Las diferencias en las etiquetas que envuelven el mismo texto dejan de aparecer como cambios. La bitácora almacenada conserva ambos valores originales.
+
+Pasó `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit` en Front. En integración pasaron 27 pruebas con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/components/editar-grupo/bitacora/bitacora-valor.component.spec.ts --include=src/app/components/editar-grupo/bitacora/bitacora-materias-planes.spec.ts`.

@@ -288,6 +288,10 @@ y la advertencia `CUPO_MENOR_INSCRITOS`; Front presenta mensaje, inscritos y
 efecto del cambio antes de reenviar su credencial. El valor concreto de esa
 credencial siempre lo obtiene del servidor; no lo construye del código.
 
+El 15 de diciembre de 2026 se habilitó esta confirmación para la edición de cupos Oracle v1. La credencial dura cinco minutos y vincula la operación, el administrador, el cupo solicitado y el número de inscritos. Si cambia el número de inscritos antes del reenvío, se pide confirmar el nuevo dato. El guardado confirmado registra el cupo y el número de inscritos en la bitácora.
+
+Pasaron `node ./node_modules/typescript/bin/tsc --noEmit --incremental false` y `node -r ts-node/register/transpile-only pruebas/validate-grupo-cambios-v1.ts` en Back, además de una prueba con persistencia simulada que verificó el bloqueo para enlaces y la confirmación administrativa tras cambiar el número de inscritos. En Front pasó `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`. En la copia de integración pasaron 61 pruebas con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/components/editar-grupo/editar-grupo-notificacion.component.spec.ts`, incluidos aceptar y cancelar la confirmación. La escritura en un grupo real de Oracle queda pendiente.
+
 ## Alcance reservado y puerta de implementación
 
 La reserva masiva define request, no una mutación ejecutable: mismo origen y

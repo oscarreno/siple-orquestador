@@ -140,3 +140,17 @@ No se cambiaron valores ni lógica de Backend. Una búsqueda de referencias en e
 **Decisión del usuario, 2026-11-06:** SIPLE no debe ofrecer a futuro un método de guardado configurable mediante los cinco interruptores `GRUPOS_V1_*_ESCRITURA` ni `ORACLE_CONTROL_GUARDADO`. Ya no se muestran en la pantalla; todavía existen en el código y pueden estar en archivos de entorno.
 
 Antes de retirar los interruptores, identificar los flujos y consumidores afectados, definir el comportamiento de guardado que permanecerá y validar sus requisitos de autorización, integridad, concurrencia, idempotencia y recuperación. Para `ORACLE_CONTROL_GUARDADO`, definir cómo mantener de forma fija la coordinación y recuperación de guardados Oracle, incluidos sus requisitos de infraestructura, sin exponer una opción de desactivación. Implementar y probar la ruta acordada en Front y Back, incluidas regresiones, y documentar el plan de despliegue y reversión. Después retirar las lecturas, las variables de los `.env` correspondientes, ejemplos, scripts y documentación activa donde aplique, sin registrar valores ni credenciales. No se ha ejecutado ninguna de estas acciones.
+
+## Acceso a Mi Perfil del 15 de diciembre de 2026
+
+Configuración abre directamente Mi Perfil cuando es la única opción del usuario. Los administradores ven Mi Perfil y SIPLE2. El perfil omite del formulario las suscripciones `inscripciones`, `reporteAcomp` y `nuevos`. La consulta del catálogo fue de solo lectura.
+
+En el Front oficial pasó `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`. En integración pasaron cuatro casos con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/mi-perfil-verificacion.spec.ts`. La prueba temporal comprobó el acceso para Enlaces, profesores y administradores, además de las opciones que carga el perfil.
+
+## Preferencias de Oferta y Grupos por materia del 15 de diciembre de 2026
+
+Ambos reportes aplican Cupo, Profesor y UAB a las columnas de grupos. UAB controla también Coordinador Docente. Origen controla el selector de la barra superior. La columna de origen y acciones sigue disponible en ambas tablas. Demanda controla su columna en Oferta y el indicador del listado superior de materias en Grupos por materia. Los usuarios sin valores guardados ven el selector de origen y la demanda por defecto.
+
+El esquema GraphQL incorpora `coordinacionUAB` y `coordinadorDocente` en `Materia` para que Grupos por materia utilice los datos que ya calcula el Back. Pasaron `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit` en Front y `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` en Back.
+
+En integración pasaron 15 casos con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/columnas-reportes-verificacion.spec.ts --include=src/app/services/materias-indicadores.spec.ts --include=src/app/modules/grupos/pages/grupos-materia/grupos-materia-alta.spec.ts`. Los cuatro casos nuevos usaron las plantillas reales y preferencias simuladas activadas y desactivadas.

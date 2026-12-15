@@ -34,10 +34,11 @@ versión del contrato GraphQL (`v1`) ni con una versión de la base de datos.
   decisiones servidoras.
 - Para las reglas funcionales de esta matriz, un administrador puede ejecutar la
   operación con una advertencia confirmable, incluso cuando la regla implique
-  disponibilidad, inexistencia, conflicto, colisión o datos inválidos. La
-  confirmación debe quedar ligada al comando, revisión del grupo y auditoría. Esto no
-  convierte una falla técnica de transporte, base de datos o infraestructura en
-  una advertencia funcional.
+  disponibilidad, inexistencia, conflicto, colisión o datos inválidos. Antes de
+  aplicar el cambio, el sistema explica el riesgo y las consecuencias concretas
+  y ofrece **Cancelar** como opción predeterminada. Para continuar se requiere
+  confirmación explícita, ligada al comando, la revisión del grupo y la auditoría.
+  Las fallas técnicas se atienden mediante el flujo de recuperación.
 
 ## 2. Matriz de permisos y alcance
 
