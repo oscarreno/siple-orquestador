@@ -72,6 +72,45 @@ Para el cierre queda ejecutar el alta con datos de prueba autorizados, releer gr
 
 El formulario reutiliza la cuadrícula de Grupos por espacio para mostrar los grupos y las reservas del salón seleccionado. La tabla abre con los filtros «Salón» y «Libre». La asignación manual permite buscar varios horarios juntos. Al cambiar de modo o modificar los horarios se descartan los resultados anteriores.
 
+Desde el 14 de diciembre de 2026, los Enlaces también pueden buscar y agregar sesiones en modo «Asignación manual». Cada sesión conserva su modo de captura hasta el guardado. El Back admite horarios fuera de plantilla en ese modo, comprueba que las sesiones manuales no se empalmen y sigue verificando la carga semanal y el comprobante de disponibilidad del espacio. La regla de pareja sigue aplicando cuando ambas sesiones se tomaron de la plantilla.
+
+- El Back compiló con `node ./node_modules/typescript/bin/tsc --noEmit --incremental false`. Pasaron `node -r ts-node/register/transpile-only pruebas/validate-alta-grupo.ts` y `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts`.
+- El Front compiló con `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`. En una copia temporal con el arranque de Karma aislado, `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --include=src/app/components/alta-grupo/alta-grupo-borrador.spec.ts` aprobó 28 pruebas, incluida la búsqueda y el envío a guardado de una sesión manual de tres horas como Enlace, con persistencia simulada.
+
+El 14 de diciembre de 2026 se habilitó el campo **Clave** para Enlaces cuando la materia principal del grupo nuevo pertenece a un nivel distinto a Licenciatura. El Back aplica la regla usando el catálogo curricular y calcula la letra del horario incluso cuando la clave se capturó manualmente. Las comprobaciones de disponibilidad de la clave se ejecutan en el guardado de cada origen.
+
+Para la clave manual se repitieron las compilaciones anteriores y `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts`. Pasaron los casos de Maestría y Licenciatura en ambos orígenes con persistencia simulada y las 29 pruebas del formulario con el comando de Chrome anterior en la copia temporal.
+
+## Alta a partir de un grupo existente
+
+El botón **Agregar grupo** está a la derecha de **Eliminar grupo**, en Generales. Comprueba el permiso de alta en el período y origen del grupo actual y abre **Nuevo grupo** como borrador con los datos guardados del original. Copia las materias, relaciones con planes vigentes, cupos, tipo, idioma, liberación, notas, modificadores y horarios. La clave del grupo nuevo sigue el flujo normal de propuesta de clave y la asignación docente queda a cargo del flujo correspondiente.
+
+Al abrir el borrador se ejecuta **Filtrar** para todos los horarios. Cada sesión física recibe un espacio activo y libre del mismo tipo cuando hay una opción. Se prefiere una capacidad que cubra el cupo y se reutiliza el mismo espacio para los bloques de un espacio original cuando es posible. Los espacios virtuales conservan su modalidad. El alta verifica los comprobantes, la capacidad y las demás reglas correspondientes al rol. Si alguna sesión queda pendiente, se conserva en la tabla con una acción para buscarle espacio y la captura informa el requisito antes de guardar.
+
+El 14 de diciembre de 2026 el Front compiló con `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`. El comando de Chrome de esta sección aprobó 31 pruebas en la copia temporal. Los escenarios nuevos cubren la copia con salón y laboratorio, el envío explícito al guardar y el bloqueo cuando falta un espacio del tipo requerido. Se usó persistencia simulada.
+
+## Menú de ocupación y transición de los reportes
+
+La vista **Ocupación** de **Nuevo grupo** muestra el menú de la plantilla a los administradores. Si un Enlace intenta crear un grupo con una materia de otro departamento, el aviso aparece en Grupos por materia o dentro del selector de materias del alta, según dónde ocurrió la selección.
+
+En los reportes de materia y oferta, el renglón eliminado se desvanece durante dos segundos. Al retirarlo, los renglones que ocupan su espacio se deslizan hacia arriba durante 300 ms. El desplazamiento respeta la preferencia de movimiento reducido del navegador.
+
+El 14 de diciembre de 2026 el Front compiló con `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`. En la copia temporal del Front pasaron 39 pruebas con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --include=src/app/components/alta-grupo/alta-grupo-borrador.spec.ts --include=src/app/modules/grupos/pages/animar-filas-al-borrar.directive.spec.ts --include=src/app/modules/grupos/pages/grupos-materia/grupos-materia-alta.spec.ts`.
+
+Al abrir el alta desde **Agregar grupo**, la ventana se monta directamente en el documento. Los estilos del divisor ahora se anclan al contenido de **Nuevo grupo**, que conserva el fondo oscuro y el contraste aunque la ventana cambie de ubicación en el DOM. El mismo comando de Chrome aprobó 40 pruebas en la copia temporal, incluida la comprobación de los colores efectivos del alta en modo oscuro.
+
+## Validación de clave y salida del alta
+
+La captura admite hasta 10 caracteres en MSSQL y 9 en Oracle. El Back aplica el mismo límite antes de consultar el registro de la operación. Los rechazos de validación de cupos devuelven a la captura. Cuando el resultado es incierto, el usuario puede comprobar el mismo intento o cerrar con una confirmación. El cierre conserva la incertidumbre del resultado y no inicia otra escritura. En Generales, los botones de eliminar y agregar grupo tienen una separación de 14 px con el tamaño de fuente base del navegador.
+
+El 14 de diciembre de 2026 pasaron `node ./node_modules/typescript/bin/tsc --noEmit --incremental false`, `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` y `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`. En la copia temporal pasaron 30 pruebas con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --include=src/app/components/alta-grupo/alta-grupo-seguimiento.spec.ts`. Se midió la separación en Chrome con el CSS del editor y dos botones en un documento temporal.
+
+## Actualización del reporte tras el alta
+
+El aviso de creación podía llegar sin departamento y activar una recarga completa del reporte de Oferta. El Front usa el departamento de la materia principal del grupo recién leído cuando el aviso omite ese dato. Grupos por materia también inserta la fila en el reporte compatible sin recargar la lista. Si el alta corresponde a otro contexto, abre el período, origen y materia confirmados y consulta su reporte.
+
+El 14 de diciembre de 2026 pasó `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`. En la copia temporal pasaron 11 pruebas con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/services/grupos-realtime-sync.service.spec.ts --include=src/app/modules/grupos/pages/grupos-materia/grupos-materia-alta.spec.ts`.
+
 El período y las notas se expanden desde sus enlaces. El editor de mensajes conserva las notas al contraerlo y el contador desaparece al borrar la última. Los cuatro cupos de captura se muestran juntos y el alta envía 999 como cupo máximo. La confirmación de descarte usa PrimeNG y «Volver» conserva el borrador. La convención está en [las instrucciones del repositorio](../../../AGENTS.md) y en [la descripción del proyecto](../../../README.md).
 
 | Entorno | Comando | Resultado |
@@ -146,3 +185,29 @@ El selector Y/O quedó junto a «Filtrar», con el color activo en la posición 
 - Pasaron 33 pruebas del editor de materias en Chrome con `ng test --watch=false --browsers=ChromeHeadlessSinGpu --karma-config=karma.alta.conf.js --main=src/app/testing/historial-alta-test-main.ts --ts-config=tsconfig.historial-alta-spec.json --include=src/app/components/editar-grupo/editar-planes/materias-planes-borrador.component.spec.ts --progress=false`. Se comprobó que la consulta y la acción de agregar funcionan con un borrador sin clave.
 
 El historial excluye también `TRANSITO` y `DIPLOMADO` en alta y edición. Tras excluir `TRANSITO`, la consulta de solo lectura pasó de 303 a 29 antecedentes para la materia 5680, todos de Licenciatura. La revisión por clave detectó `DIPLOMADO` con hasta 118 materias en un mismo grupo, repetido en 111 registros atípicos. Pasaron `node pruebas/validate-historial-materias.cjs` y `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` con ambas exclusiones.
+
+## Copia de materias y horario del 14 de diciembre de 2026
+
+«Agregar grupo» convierte las claves numéricas de `grupoPlanesCompartidos` al formato del editor antes de cargar los planes. La búsqueda de espacios se ejecuta aunque falle la carga de materias. Los horarios del grupo fuente quedan seleccionados en la plantilla cuando esta puede representarlos completos. La captura manual se precarga con los horarios fuera de plantilla.
+
+Si una materia adicional incumple las reglas de Enlaces, la copia carga la principal y las adicionales permitidas. Muestra las materias excluidas con su motivo y pide confirmación antes de guardar. Si falla la consulta de materias o planes, se puede reintentar conservando el horario. La consulta de solo lectura confirmó que `17537` está vigente y que `11724` está inactiva y carece del historial de compartición requerido para Enlaces.
+
+- En el Front oficial pasó `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`.
+- En la copia de integración pasaron 29 pruebas en Chrome con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts`. Se verificaron el envío simulado con planes, la plantilla precargada, la exclusión confirmada y el reintento independiente de materias.
+
+En Oferta y Grupos por materia, el orden habitual coloca el alta por copia debajo del grupo fuente en la sesión que realizó el alta. La posición se ajusta aunque la notificación en vivo haya incorporado el grupo antes de que el diálogo confirme el alta. Se conserva la actualización incremental.
+
+- En el Front oficial pasó `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`.
+- En integración pasaron 43 pruebas con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/services/grupos-live-updates.service.spec.ts --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --include=src/app/modules/grupos/pages/grupos-materia/grupos-materia-alta.spec.ts`.
+
+El paginador en modo oscuro aplica el estilo de página activa a la clase vigente `p-paginator-page-selected` de PrimeNG. Pasaron `git diff --check` y la compilación con `node node_modules/sass/sass.js --no-source-map src/styles/_primeng-overrides.scss`. Chrome headless midió 7.06:1 de contraste entre el número activo y su fondo en la prueba aislada.
+
+## Actualización de oferta y demanda del 14 de diciembre de 2026
+
+El Back invalida los indicadores por origen, período y materia antes de emitir `GrupoActualizado` con `materiasAfectadas`. Las altas, bajas y ediciones toman las claves de las materias principales y adicionales. Las ediciones de materias incluyen las claves anteriores y las nuevas. La estimación de demanda sigue usando los datos académicos del período y el balance usa la oferta recalculada.
+
+El Front invalida los indicadores al recibir el aviso por socket y comparte las lecturas simultáneas de una misma materia. Oferta, Gestión de Oferta, Grupos por Semestre, el selector de materias y el detalle de demanda reaccionan al aviso sin que el usuario recargue la pantalla. Las respuestas en vuelo con cifras anteriores al aviso quedan fuera del caché.
+
+- Front oficial: `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit`.
+- Back oficial: `node ./node_modules/typescript/bin/tsc --noEmit --incremental false` y `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts`. Una simulación adicional verificó la invalidación selectiva y la protección frente a respuestas que llegan tarde.
+- Integración: 39 pruebas en Chrome con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/services/materias-indicadores.spec.ts --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --include=src/app/modules/grupos/pages/grupos-materia/grupos-materia-alta.spec.ts`. Se verificó el cambio del indicador visible tras eventos simulados de alta, edición y borrado. La prueba de extremo a extremo con dos sesiones conectadas y escrituras reales queda pendiente.
