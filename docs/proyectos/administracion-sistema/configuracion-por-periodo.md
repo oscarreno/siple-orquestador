@@ -4,7 +4,9 @@
 
 La primera columna reúne **Configuración por período** y **Permisos de grupos para Enlaces**. Al seleccionar un período se resalta su fila de permisos si existe. La segunda columna contiene **Procesos automáticos** y **Correo**. El [monitoreo de inscripciones](./monitoreo-inscripciones.md) se configura por período y en Procesos automáticos.
 
-Los administradores pueden editar tres interruptores y el estatus (Planeación o Producción) con guardado automático. **Agregar período** selecciona una clave existente de `dbo.Periodo` y crea su fila en `dbo.Configuracion` con los interruptores apagados. Si el catálogo indica Producción, el alta inicializa EnProduccion en 1. En los demás casos inicia en Planeación (0).
+Los administradores pueden editar tres interruptores y el estatus (Planeación o Producción) con guardado automático. **Agregar período al catálogo desde Oracle** permite revisar fechas e identificador antes de pulsar **Agregar**. El [alta desde Oracle](./alta-periodo-oracle.md) crea el período y su configuración en Planeación con todos los interruptores apagados.
+
+**Configurar un período que ya existe en MSSQL** crea únicamente la configuración faltante. Si el catálogo indica Producción, inicializa `EnProduccion` en 1. En los demás casos inicia en Planeación (0).
 
 El código está preparado localmente. El selector usa el indicador existente. La columna temporal `Configuracion.Estatus` se eliminó el 15 de diciembre de 2026. Consultar la [bitácora de migración y reversión](./migracion-estatus-periodo.md).
 
@@ -20,7 +22,7 @@ El código está preparado localmente. El selector usa el indicador existente. L
 | `Configuracion.EnlaceEditarEspacios` | Campo histórico conservado en Back. Se usa para inicializar permisos si falta `PERMISOS_GRUPOS_ENLACES` y en la validación heredada de CSI. La pantalla omite el campo al actualizar un período. |
 | `Periodo.EstatusSIPLE2` | Los reportes de grupos y los flujos de alumnos reconocen Producción para elegir Oracle o priorizar el período, con las reglas preexistentes por pantalla y perfil. El chat aplica la regla de profesores de asignatura al valor exacto Planeación. Los consumidores reciben el valor efectivo de Configuracion o, si falta, el histórico de Periodo. Pruebas solo se conserva como dato histórico. |
 
-Los interruptores se leen como activos únicamente con valor `1`; se guardan con `0` o `1`. La mutación aplica solo los campos enviados y conserva los datos históricos no editados, incluidos los `NULL`. La misma transacción escribe la configuración y el estatus. El alta verifica que el período exista y serializa la operación con el bloqueo de su fila de catálogo para evitar altas duplicadas dentro de la aplicación.
+Los interruptores se leen como activos únicamente con valor `1` y se guardan con `0` o `1`. La edición aplica solo los campos enviados y conserva los datos históricos no editados, incluidos los `NULL`. Al configurar una clave existente, Back bloquea su fila de catálogo para evitar altas duplicadas.
 
 El Back consulta el estado actual para suscripciones y chat. Las consultas GraphQL del catálogo devuelven el estatus vigente. Front mantiene la respuesta de períodos hasta 15 segundos y la invalida al guardar un estatus desde esta sección. Las pantallas que ya tienen un período seleccionado lo actualizan al volver a cargar su catálogo.
 
@@ -42,7 +44,7 @@ En SIPLE 1, **Abrir período** inserta la fila de `Periodo` sin `PeriodoOracle`.
 
 Un recorrido visible es **Importar BD → Reservas**. Si el período no tiene identificador, ese flujo invoca `Grupos.getPeriodoOracle()`. La revisión fue estática y se corroboró en la copia de SIPLE 1 en `C:\SIPLE\Siple2`. [Llamada en ImportarBD.cs](https://github.com/oscarreno/siple-old/blob/master/Controles/Modulos/ImportarBD.cs#L355-L369)
 
-En SIPLE Web, `Catalogos.construyePeriodos()` lee el identificador almacenado para el catálogo reciente y `Catalogos.getPeriodoOracle()` obtiene `PeriodoEscolar_ID` de Oracle para su respuesta. La nueva sección escribe únicamente en `Configuracion`. El catálogo de Administración permite agregar claves sin equivalencia Oracle porque solo crea su fila de configuración.
+En SIPLE Web, `importarPeriodoOracle` guarda `PeriodoEscolar_ID` en `dbo.Periodo.PeriodoOracle` al insertar la clave. Configurar una clave existente conserva su equivalencia. `Catalogos.construyePeriodos()` lee el identificador almacenado para el catálogo reciente y `Catalogos.getPeriodoOracle()` obtiene `PeriodoEscolar_ID` de Oracle para su respuesta.
 
 ## Contrato actualizado
 

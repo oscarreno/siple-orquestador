@@ -44,7 +44,7 @@ Fecha: 2026-12-01. Respuestas del usuario a las preguntas conservadas en [contex
 Las siguientes restricciones operativas son para **enlaces**. Los administradores pueden pasar por alto estas restricciones del alta; no se repite la excepción para cada caso.
 
 - El enlace no puede cambiar la clave ni el sufijo de horario. Puede combinar tipos de espacio, como salón y videoconferencia, si las sesiones seleccionadas corresponden a las plantillas del catálogo. Lunes y jueves a las 09:00 no son una misma plantilla válida.
-- El total para el enlace debe coincidir exactamente con las horas semanales del catálogo de la materia: por ejemplo, una materia de cuatro horas requiere cuatro horas, ni más ni menos.
+- **Actualización del 16 de diciembre de 2026.** Una materia de 4 h semanales requiere 8 h en Verano y 4 h en Primavera u Otoño. Por defecto el total debe coincidir. Al apagar [Obligar captura de horas según catálogo de materias](../administracion-sistema/permisos-creacion-edicion-grupos.md), el Enlace puede confirmar la diferencia y guardar.
 - `BLOQUEO` cuenta como espacio válido, pero aporta cero horas. `VIDEOCONFERENCIA` es síncrona y computa las horas exactas del horario asignado. `EN LINEA` es asíncrona y no tiene una duración computable fija: una sola sesión en línea puede cubrir la totalidad de horas requeridas por la materia (por ejemplo, una, cinco u ocho horas).
 
 ## Cupo máximo: aclaración del 2026-12-02

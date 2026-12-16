@@ -1,6 +1,47 @@
 # Alta de grupos: seguimiento de implementación
 
-Actualizado el 14 de diciembre de 2026. Los repositorios oficiales de Front y Back contienen el formulario, las operaciones de creación y los ajustes de captura de [la especificación](referencias/implementacion-alta.md). La aceptación con escritura institucional en ambos orígenes sigue pendiente.
+Actualizado el 16 de diciembre de 2026. Los repositorios oficiales de Front y Back contienen el formulario, las operaciones de creación y los ajustes de captura de [la especificación](referencias/implementacion-alta.md). La aceptación con escritura institucional en ambos orígenes sigue pendiente.
+
+## Planes repetidos al copiar un grupo, 16 de diciembre de 2026
+
+Antes de abrir el editor, `crearEditorCopiaAlta` conserva una sola fila por combinación de plan, materia y cupo. La comparación ignora espacios exteriores y diferencias de mayúsculas en el plan. Una clave de materia numérica equivale a la misma clave recibida como texto. El área se sigue obteniendo del catálogo. Si un plan tiene distintas materias o cupos, la captura sigue pidiendo una elección. El grupo base y la edición de grupos existentes quedan intactos.
+
+En Front pasaron la compilación de Angular, ESLint, `git diff --check` con avisos de fin de línea y 44 pruebas en Chrome Headless. Se verificaron el cupo MAX, el envío de una sola fila al guardar una copia y la detección de diferencias reales. Se usaron servicios simulados y una entrada temporal de Karma con `zone.js/testing` y las tres suites indicadas. Se retiró la entrada al terminar. Queda pendiente copiar y guardar en un entorno de prueba un grupo que devuelva filas idénticas.
+
+```powershell
+node node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit
+node node_modules/eslint/bin/eslint.js src/app/components/alta-grupo/alta-grupo-materias.ts src/app/components/alta-grupo/alta-grupo-materias.spec.ts src/app/components/alta-grupo/alta-grupo.component.spec.ts
+git diff --check -- src/app/components/alta-grupo/alta-grupo-materias.ts src/app/components/alta-grupo/alta-grupo-materias.spec.ts src/app/components/alta-grupo/alta-grupo.component.spec.ts
+$env:CHROME_BIN = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+node node_modules/@angular/cli/bin/ng.js test mirage --watch=false --browsers=ChromeHeadless --main=src/app/testing/copia-planes-test-main.ts --ts-config=C:/SIPLE/siple-orquestador/.work/copia-planes/tsconfig.spec.json --include=src/app/components/alta-grupo/alta-grupo-materias.spec.ts --include=src/app/components/editar-grupo/editar-planes/materias-planes-borrador.spec.ts --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --progress=false
+```
+
+## Carga semanal del 16 de diciembre de 2026
+
+El Back calcula la carga semanal en altas nuevas y por copia. Multiplica `horasSemanales` por dos si la clave del período comienza con `V`. Una materia de 4 h admite 8 h en Verano. El [interruptor global para Enlaces](../administracion-sistema/permisos-creacion-edicion-grupos.md) solo modifica el tratamiento de diferencias medibles. Se conservan las reglas de materias con cargas distintas, datos insuficientes, sesiones en línea, administradores, empalmes y cupos.
+
+### CONTRATO ACTUALIZADO
+
+- Módulo de alta de grupos y configuración, GraphQL. Desplegar el Back antes del Front. Sin fechas ni paginación nuevas.
+- `configuracionSistema` y `guardarConfiguracionSistema(campo: String!, valor: String!)` admiten `OBLIGAR_HORAS_CATALOGO_ENLACES` de tipo `booleano`, con `SI` o `NO`. Solo el administrador puede modificarlo.
+- `altaGrupo` incorpora `AltaGrupoInput.confirmarDiferenciaHoras: Boolean` opcional. Omitirlo, enviar `null` o `false` equivale a no confirmar. El servidor vuelve a evaluar la configuración al reintentar.
+- Con diferencia y obligación activa, devuelve `NO_CREADO` con la corrección en `advertencias`. Con obligación inactiva devuelve `NO_CREADO` con el aviso en `advertencias` y `ResultadoAltaGrupo.advertenciaHoras: String`. Este último campo es nulo en los demás casos.
+- «Volver a la captura» conserva el borrador. «Guardar de todos modos» reintenta con una clave de solicitud nueva y `confirmarDiferenciaHoras: true`. Las confirmaciones de ocupación permanecen independientes.
+
+### Verificación local del 16 de diciembre
+
+- En Back pasaron `node ./node_modules/typescript/bin/tsc --noEmit --incremental false`, `node --check scripts/inicializar-configuracion-siple.cjs` y `node -r ts-node/register/transpile-only pruebas/<prueba>.ts` para `validate-alta-grupo`, `validate-flujo-alta`, `validate-configuracion-sistema`, `validate-configuracion-autorizacion` y `validate-configuracion-graphql-entorno`. La mutación simulada aceptó 8 h en Verano, rechazó 4 h en modo obligatorio incluso con confirmación y permitió 4 h en modo aviso tras confirmar.
+- Pasaron también `node -r ts-node/register/transpile-only pruebas/<prueba>.ts` para `validate-configuracion-entorno`, `validate-materias-nombre-directo`, `validate-comprobante-alta` y `validate-alta-oracle`. En Back, `node` por entrada estándar validó con `graphql.validate` las seis operaciones de `AltaGrupoGateway` contra el esquema integrado.
+- En el orquestador, `powershell -ExecutionPolicy Bypass -File .work/verificar-horas-local.ps1` probó la sentencia de guardado en una tabla temporal de SQL Express local. Pasaron la inserción, la actualización y la conservación de los permisos existentes.
+- En Front pasaron `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit` y `npm.cmd run preflight:css-vars`. ESLint pasó con `node ./node_modules/eslint/bin/eslint.js src/app/components/alta-grupo/alta-grupo-borrador.ts src/app/components/alta-grupo/alta-grupo-borrador.spec.ts src/app/modules/admin/pages/configuracion-sistema/configuracion-sistema.component.html src/app/components/alta-grupo/alta-grupo-gateway.ts src/app/modules/admin/pages/configuracion-sistema/configuracion-sistema.component.ts src/app/components/alta-grupo/alta-grupo.component.spec.ts src/app/components/alta-grupo/alta-grupo.component.ts src/app/modules/admin/pages/configuracion-sistema/configuracion-sistema.component.spec.ts`.
+- En la copia aislada `.work/front/integracion`, con datos simulados, pasaron 41 de 41 pruebas en Chrome. Se verificaron el interruptor en ambos sentidos, el bloqueo, la cancelación sin perder sesiones, el reintento confirmado y la captura de 8 h en Verano. Comando ejecutado en la copia de Front
+
+  ```powershell
+  node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --progress=false --include=src/app/components/alta-grupo/alta-grupo.component.spec.ts --include=src/app/components/alta-grupo/alta-grupo-borrador.spec.ts --include=src/app/components/alta-grupo/alta-grupo-seguimiento.spec.ts --include=src/app/modules/admin/pages/configuracion-sistema/configuracion-sistema.component.spec.ts
+  ```
+
+- Los ocho archivos de Front probados coinciden por SHA-256 con los oficiales. Pasó `npm.cmd run build -- --output-path=C:/SIPLE/siple-orquestador/.work/front/produccion-horas --progress=false` con avisos de Browserslist y CommonJS de `exceljs`. En los tres repositorios pasó `git diff --check` con avisos de fin de línea.
+- Pendiente en un entorno institucional de prueba con sesiones de administrador y Enlace. Alternar la opción, recargar la configuración y repetir el alta de Verano en Planeación y Producción con 8 h y 4 h, incluyendo la cancelación.
 
 ## Contratos en integración
 

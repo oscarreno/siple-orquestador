@@ -37,7 +37,7 @@ Cuando Oscar autorice la implementación, agrega el alta de grupos nuevos de ext
 - **ESP-02**: La cuadrícula de ocupación abre vacía. Un clic en un espacio de la lista muestra su ocupación. «Agregar espacio seleccionado» o un doble clic agrega al borrador las sesiones preseleccionadas. Se reutiliza el componente Plantilla de horarios sin añadirle, por ahora, funcionalidad de captura. Si se selecciona un nuevo espacio la cuadrícula sustituye las sesiones.
 - **ESP-03**: Con «Par» desactivado, cada sesión se puede buscar y agregar por separado en espacios distintos. En modo plantilla, el enlace debe respetar la pareja cuando agrega dos bloques de plantilla. En modo «Asignación manual», los enlaces y administradores pueden buscar y agregar sesiones con día y horas de inicio y fin propios. Para los enlaces siguen aplicando la carga semanal, la disponibilidad del espacio y las reglas de cupo y accesibilidad.
 - **ESP-04**: El enlace puede consultar un espacio ya ocupado, pero no agregarlo. El administrador sí puede asignarlo. Si la ocupación aparece después de elegirlo y antes de guardar, SIPLE avisa y pide confirmar la lectura; el aviso no detiene el guardado.
-- **ESP-05**: Para el enlace, las sesiones deben cubrir exactamente la carga semanal aplicable. «Bloqueo» cuenta como espacio válido, pero aporta cero horas. «Videoconferencia» es síncrona y cuenta sus horas exactas. «En línea» es asíncrona y una sola sesión puede cubrir toda la carga. Enlaces no pueden asignar espacio «Por asignar» ; el administrador sí puede dar de alta con esa opción.
+- **ESP-05**. La carga semanal aplicable es la del catálogo, multiplicada por dos en Verano. Por defecto, las sesiones del Enlace deben cubrirla exactamente. Con [la obligación desactivada](../../administracion-sistema/permisos-creacion-edicion-grupos.md), el Enlace puede confirmar la diferencia y continuar. «Bloqueo» cuenta como espacio válido, pero aporta cero horas. «Videoconferencia» es síncrona y cuenta sus horas exactas. «En línea» es asíncrona y una sola sesión puede cubrir toda la carga. Solo el administrador puede dar de alta con «Por asignar».
 - **ESP-06**: «Borrar renglón» elimina solo la sesión elegida, aunque se haya agregado en par. «Limpiar tabla» elimina todos los horarios y espacios seleccionados, sin borrar materia, planes ni notas. No hay intercambio durante el alta porque el grupo todavía no tiene una asignación previa.
 
 ## 4. Cupos
@@ -130,7 +130,7 @@ Usar períodos, materias, salas y grupos de prueba. Para un caso de escritura, c
 
 ### Aclaraciones del 3 de diciembre de 2026
 
-- **D01:** cuando las materias del grupo tienen cargas semanales distintas, el enlace puede capturar cualquier cantidad de horas, sin exigir una de las cargas concretas. Si coinciden, se conserva la validación de carga exacta acordada.
+- **D01**. Cuando las materias del grupo tienen cargas semanales distintas, el Enlace puede capturar cualquier cantidad de horas. Si coinciden, se aplica ESP-05.
 - **D02:** al concluir el alta, la vista muestra el período y origen del grupo creado, incluso si el administrador los cambió durante la captura.
 - **CLA-02:** si D está completa combinando salón y laboratorio y E está completa en salón, corresponde D, por ser la primera plantilla completa.
 

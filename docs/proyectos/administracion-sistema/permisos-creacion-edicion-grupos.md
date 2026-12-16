@@ -1,5 +1,14 @@
 # Permisos de creación y edición de grupos
 
+## Carga semanal en el alta, 16 de diciembre de 2026
+
+En **Permisos de grupos para Enlaces**, el interruptor **Obligar captura de horas según catálogo de materias** aplica a todos los períodos y a ambos orígenes. Es independiente de las casillas Crear y Editar. En Verano la carga semanal esperada es el doble de la del catálogo.
+
+- Encendido por defecto (`SI`), impide guardar si las horas difieren.
+- Apagado (`NO`), muestra la diferencia. El Enlace puede volver a la captura sin perder el borrador o guardar de todos modos.
+
+El guardado automático usa `dbo.ConfiguracionSiple`, campo `OBLIGAR_HORAS_CATALOGO_ENLACES`. Si falta la fila, el Back aplica `SI` y la crea al primer cambio. La variable de entorno homónima conserva la prioridad habitual. Consultar el [contrato de alta y las pruebas](../alta-grupos/handoff-implementacion.md#carga-semanal-del-16-de-diciembre-de-2026).
+
 ## Permisos independientes por origen, 15 de diciembre de 2026
 
 En la primera columna de Administración, debajo de [Configuración por período](./configuracion-por-periodo.md), cada período tiene dos acciones en Planeación (MSSQL) y dos en Producción (Oracle). Crear y Editar son independientes. Editar cubre espacios y horarios. Se conservan las validaciones por departamento y las reglas de otros perfiles. El estatus del período no concede permisos.
