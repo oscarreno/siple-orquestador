@@ -154,3 +154,7 @@ Ambos reportes aplican Cupo, Profesor y UAB a las columnas de grupos. UAB contro
 El esquema GraphQL incorpora `coordinacionUAB` y `coordinadorDocente` en `Materia` para que Grupos por materia utilice los datos que ya calcula el Back. Pasaron `node ./node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.app.json --noEmit` en Front y `node -r ts-node/register/transpile-only pruebas/validate-flujo-alta.ts` en Back.
 
 En integración pasaron 15 casos con `node ./node_modules/@angular/cli/bin/ng.js test --watch=false --browsers=ChromeHeadless --include=src/app/columnas-reportes-verificacion.spec.ts --include=src/app/services/materias-indicadores.spec.ts --include=src/app/modules/grupos/pages/grupos-materia/grupos-materia-alta.spec.ts`. Los cuatro casos nuevos usaron las plantillas reales y preferencias simuladas activadas y desactivadas.
+
+## Configuración por período del 15 de diciembre de 2026
+
+El selector se guarda en `Configuracion.EnProduccion`. La [bitácora de migración y reversión](./migracion-estatus-periodo.md) registra la columna adicional sin uso. Se canceló la copia de datos. El contrato GraphQL, los consumidores de cada campo, el origen de `PeriodoOracle` en SIPLE 1 y las validaciones se registran en [Configuración por período](./configuracion-por-periodo.md).
