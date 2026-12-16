@@ -31,7 +31,11 @@ La tabla `dbo.ConfiguracionSiple` guarda `Campo`, `Valor`, `ActualizadoEn` y `Ac
 
 La consulta `configuracionSistema` y la mutación `guardarConfiguracionSistema(campo, valor)` requieren el rol `Administrador` en Back. Los valores se validan antes de guardarse. El cambio se aplica en el proceso que lo recibe; las demás instancias consultan MSSQL cada dos segundos. Una ejecución ya iniciada no se cancela. La opción de reconstrucción **al inicio** determina el próximo arranque; apagarla cancela su inicio pendiente.
 
-### Monitoreo de inscripciones — 2026-11-06
+### Monitoreo de inscripciones — 2026-12-15
+
+La [selección por período y el control general](./monitoreo-inscripciones.md) sustituyen la captura de una lista por comas. El monitor requiere procesos activos. Se retiró la clave anterior de MSSQL, del contrato y del soporte de variables de entorno.
+
+### Antecedente del 6 de noviembre de 2026
 
 `MONITOREAR_INSCRIPCION_PERIODO` almacena cero o más períodos separados por comas; por ejemplo, `O2026,P2027`. Se eliminan espacios y duplicados y se normaliza a mayúsculas. Un valor vacío desactiva el monitor; un valor no vacío inicia o reconfigura las consultas. El intervalo se controla con `MONITOREAR_INSCRIPCION_CADA_SEGUNDOS`. El monitoreo funciona independientemente del interruptor de los demás procesos automáticos y consulta los períodos secuencialmente; si una consulta sigue en curso, no se inicia otra ronda simultánea. Una consulta ya enviada a Oracle puede terminar tras detener o cambiar el monitor, pero sus resultados obsoletos se descartan.
 
@@ -59,7 +63,7 @@ La pantalla edita siempre el valor de la tabla. Si el entorno difiere, presenta 
 
 Los títulos muestran en su tooltip la clave y el valor efectivo como `CLAVE=VALOR`; al pulsarlos se copia ese texto al portapapeles sin mostrar un mensaje. El valor efectivo respeta la prioridad del entorno.
 
-La sección Procesos y caché aparece antes de Correo. Cuando el valor efectivo de `DEMONIOS_FUNCIONANDO` es `NO`, la pantalla deshabilita el envío automático, la reconstrucción inicial y diaria de caché y su hora, y explica que requieren procesos automáticos. El modo de pruebas de correo y el monitoreo de inscripciones siguen disponibles porque también tienen efectos independientes. La deshabilitación solo afecta los controles: no altera los valores guardados.
+La sección Procesos y caché aparece antes de Correo. Cuando el valor efectivo de `DEMONIOS_FUNCIONANDO` es `NO`, la pantalla deshabilita el envío automático, la reconstrucción inicial y diaria de caché y su hora, y explica que requieren procesos automáticos. El modo de pruebas de correo sigue disponible. El monitoreo se pausa junto con los procesos sin perder la selección de períodos. La deshabilitación solo afecta los controles: no altera los valores guardados.
 
 Compatibilidad del 2026-11-06: el Back acepta también el formato anterior con hora entera y `MINUTOS_REGENERAR_CACHE` opcional; si faltan los minutos usa `00`. Los convierte a `HH:mm` antes de compararlos con MSSQL. Cuando la hora ya incluye minutos, ignora la variable antigua; si no hay hora de entorno, una variable de minutos aislada no desplaza el valor de la tabla. Los valores inválidos siguen rechazándose. Esta compatibilidad no cambia MSSQL ni el `.env` y debe desplegarse en cada ambiente.
 
@@ -157,4 +161,4 @@ En integración pasaron 15 casos con `node ./node_modules/@angular/cli/bin/ng.js
 
 ## Configuración por período del 15 de diciembre de 2026
 
-El selector se guarda en `Configuracion.EnProduccion`. La [bitácora de migración y reversión](./migracion-estatus-periodo.md) registra la columna adicional sin uso. Se canceló la copia de datos. El contrato GraphQL, los consumidores de cada campo, el origen de `PeriodoOracle` en SIPLE 1 y las validaciones se registran en [Configuración por período](./configuracion-por-periodo.md).
+El selector se guarda en `Configuracion.EnProduccion`. La [bitácora de migración y reversión](./migracion-estatus-periodo.md) registra la eliminación de la columna temporal. Se canceló la copia de datos. El contrato GraphQL, los consumidores de cada campo, el origen de `PeriodoOracle` en SIPLE 1 y las validaciones se registran en [Configuración por período](./configuracion-por-periodo.md).

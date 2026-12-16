@@ -2,7 +2,7 @@
 
 ## Decisión final del 15 de diciembre de 2026
 
-La versión preparada usa `dbo.Configuracion.EnProduccion` como indicador operativo. El campo `Configuracion.Estatus` permanece vacío. No ejecutar el ALTER ni copiar datos. Ambos scripts quedaron archivados fuera del Back en `.work/cierre-periodos/`. Se conservan `Periodo.Estatus`, `PeriodoOracle` y el valor histórico `Periodo.EstatusSIPLE2` para las claves sin fila de configuración.
+La versión preparada usa `dbo.Configuracion.EnProduccion` como indicador operativo. La columna temporal `Configuracion.Estatus` se eliminó con autorización del usuario. No ejecutar el ALTER ni copiar datos. Ambos scripts quedaron archivados fuera del Back en `.work/cierre-periodos/`. Se conservan `Periodo.Estatus`, `PeriodoOracle` y el valor histórico `Periodo.EstatusSIPLE2` para las claves sin fila de configuración.
 
 ## Bitácora del 15 de diciembre de 2026
 
@@ -20,7 +20,11 @@ El 2026-12-16 a las 01:02:17.222 UTC se ejecutó una vez `scripts/sql/periodo-es
 
 - Verificación inmediata y desde otra conexión a las 01:02:32.821 UTC. La tabla pasó de siete a ocho columnas. `dbo.Configuracion.Estatus` es `varchar(15) NULL` sin valor predeterminado. Las 18 filas tienen NULL.
 - La huella SHA-256 del JSON de las siete columnas originales ordenadas por Id y de Clave, Estatus, EstatusSIPLE2 y PeriodoOracle ordenados por Clave fue idéntica en las tres lecturas, `525d3deb3515667b496b597fe831f8b415e2335adc0bfa2e7fe08a6bc916d68d`. Se conservaron 136 períodos y 18 configuraciones.
-- Las lecturas SQL devolvieron 16 períodos de catálogo reciente y 2 para caché automática. Pendiente verificar la aplicación publicada con sesión real. No se ejecutó el script de datos. La reversión lógica actual consiste en dejar la columna vacía.
+- Las lecturas SQL devolvieron 16 períodos de catálogo reciente y 2 para caché automática. Pendiente verificar la aplicación publicada con sesión real. No se ejecutó el script de datos. La columna quedó vacía hasta su retirada.
+
+## Retirada de la columna temporal
+
+El 15 de diciembre de 2026 a las 20:26:06 de Ciudad de México (2026-12-16 02:26:06.571 UTC) se ejecutó `ALTER TABLE dbo.Configuracion DROP COLUMN Estatus` en producción con autorización explícita, autocommit y `LOCK_TIMEOUT 0`. Se verificó que la columna era nullable, estaba vacía y carecía de dependencias detectables. La tabla volvió de ocho a siete columnas. La huella SHA-256 antes y después coincidió con la línea base anterior al alta. Se conservaron las 18 filas de configuración y los 136 períodos. Para revertir la retirada, la definición original era `varchar(15) NULL` sin valor predeterminado. No había datos que restaurar.
 
 ## Entrega para publicación
 
