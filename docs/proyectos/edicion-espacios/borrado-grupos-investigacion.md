@@ -1,5 +1,7 @@
 # Borrado de grupos por origen
 
+El [flujo de correo del 17 de diciembre de 2026](./handoff-correo-cierre-grupos.md) actualiza el cierre Oracle. La preparación de avisos queda separada de la autorización de envío. El borrado local de Planeación se conserva.
+
 Fecha: 2026-11-25. Estado: implementación local de MSSQL y del flujo Oracle de SIPLE 1; validación integrada pendiente.
 
 El usuario indicó que el botón de Generales debe actuar sobre el origen del grupo. En MSSQL corresponde al borrado local de SIPLE 1. En Oracle corresponde al cierre institucional, con la preparación de notificaciones de alumnos y profesor del flujo anterior. La confirmación del botón debe tener Cancelar como opción predeterminada.
