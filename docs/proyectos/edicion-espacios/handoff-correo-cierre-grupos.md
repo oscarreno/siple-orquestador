@@ -2,7 +2,10 @@
 
 ## Decisión del 17 de diciembre de 2026
 
-En Oracle del período corriente, la casilla «Avisar por correo a los alumnos inscritos, enlaces y docentes» inicia marcada y el motivo editable comienza con «Cierre de Grupo por Proceso». El aviso docente incluye en copia al contacto del departamento registrado en `AsistentesAdministrativos`. En pruebas se suprimen las copias. Se puede elegir **Cerrar y notificar**, desmarcar la casilla para **Cerrar sin correo** o **Cancelar**. Cancelar recibe el foco inicial. Con inscritos se conserva la segunda confirmación y se mantiene la decisión aunque el servidor detecte inscritos al intentar cerrar.
+En Oracle del período corriente, la casilla «Avisar por correo a los alumnos inscritos, enlaces y docentes» inicia marcada. Se puede elegir **Cerrar y notificar**, desmarcar la casilla para **Cerrar sin correo** o **Cancelar**. Cancelar recibe el foco inicial. Con inscritos se conserva la segunda confirmación y se mantiene la decisión aunque el servidor detecte inscritos al intentar cerrar.
+
+- Los alumnos siempre reciben «Cierre de grupos por proceso». El Back guarda ese motivo en cada aviso de alumno y vuelve a aplicarlo al enviar, incluso para registros anteriores que contengan el detalle docente.
+- Los docentes y enlaces reciben el texto del campo **Motivo para docentes y enlaces**, que inicia con «Cierre de Grupo por Proceso». El aviso docente incluye en copia al contacto del departamento registrado en `AsistentesAdministrativos`. En pruebas se suprimen las copias.
 
 El [borrado local en MSSQL](./borrado-grupos-investigacion.md) y el cierre de otros períodos quedan sin correo. La pantalla de resultado informa si los avisos quedaron en cola, cuántos destinatarios se omitieron o si hay que revisar la operación.
 
@@ -12,7 +15,7 @@ La casilla decide si se prepara el aviso. El Back determina el destino con el va
 
 - En SIPLE Old, `Siple2/Clases/Grupos.cs` llama a `GrupoCierre.cerrarGrupo` en `Controles/Modulos/CierreGrupos.cs`. Consulta inscritos y profesor, inserta avisos en SQL Server y después llama a `ORACLEDBA.SIPF1_BORRARGRUPO3`. El Back web anterior también dejaba avisos pendientes antes de conocer el resultado. Podía anunciar un cierre rechazado y repetir el aviso al profesor.
 - Los [cambios de horario y espacio](./envio-correos.md) condicionan el envío a la decisión del usuario, al período corriente, al modo de pruebas y al resultado confirmado. Conservan su catálogo de motivos y su recuperación propia. El cierre usa las plantillas específicas `Cierre de Grupo` y `Cierre de Grupo PROFESOR`, con copia a la asistente para el aviso docente en modo normal.
-- La lectura de metadatos y marcadores de la base configurada confirmó un período corriente y ambas plantillas. La de alumnos tenía una causa fija. El emisor sustituye esa frase en los nuevos avisos por el motivo elegido, escapado como texto HTML. La plantilla de docentes ya usa `{motivo}`. Los registros anteriores conservan su tratamiento.
+- La plantilla de alumnos de SIPLE Old tenía una causa fija. Desde el 18 de diciembre, el [diseño de avisos académicos](./handoff-avisos-academicos.md) aplica «Cierre de grupos por proceso» al generar el correo de alumno. Docentes y enlaces conservan el detalle escapado para HTML.
 
 ## CONTRATO ACTUALIZADO
 
@@ -68,3 +71,7 @@ Se retiraron la excepción por grupo y período, la opción **Simular cierre** y
 Al repetir los comandos de Back anteriores pasaron la compilación, las verificaciones con Oracle y SMTP simulados y `git diff --check`. Se verificó que el cierre usa el identificador institucional aunque los avisos sean de prueba.
 
 Se repitieron los comandos de Front indicados arriba. Pasaron Angular, ESLint, `git diff --check` y las 67 pruebas de Chrome Headless, incluida la doble confirmación del cierre con inscritos y correo en modo de prueba.
+
+## Validación del motivo por destinatario del 17 de diciembre de 2026
+
+Pasaron los comandos de Back y Front indicados arriba, incluidas las 67 pruebas de Chrome Headless. Con SMTP simulado se verificó el texto fijo en las plantillas de alumno con frase antigua y con marcador, el detalle en el correo docente con copia al enlace y la protección del contenido de avisos pendientes. En SQL Express local, `sqlcmd -S '.\SQLEXPRESS' -E -C -I -b -l 4 -d tempdb -i .work/correos-cierre/validar-motivos.sql` confirmó que la inserción de un mismo lote preserva los dos motivos en una tabla temporal con datos ficticios.
