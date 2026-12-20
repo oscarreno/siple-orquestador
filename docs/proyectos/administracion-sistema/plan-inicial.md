@@ -13,7 +13,7 @@ Crear en SIPLE nuevo una sección visible únicamente para usuarios administrado
 - Esta sección está limitada al rol `Administrador`; por indicación expresa del usuario, `DSE` no se incluye como rol autorizado.
 - El catálogo de opciones admitidas está definido en Back; los valores se guardan en MSSQL y se presentan para su edición en Front. Si existe la variable de entorno correspondiente, su valor tiene prioridad. Para agregar otra opción se incorpora al catálogo y a la interfaz, sin cambiar las columnas de la tabla.
 - A solicitud del usuario, se retiraron de la pantalla las categorías Conexión Oracle, Conexión SQL Server, Sesión y servicios, Servidor y Grupos y espacios. Correo muestra únicamente `ENVIAR_CORREOS_AUTOMATICAMENTE` y `ENVIAR_CORREOS_PRUEBAS`. Estas decisiones no cambian los archivos de entorno.
-- La configuración global del modo de pruebas de correo continúa aplicándose a los emisores. Véanse [envío de correos](../edicion-espacios/envio-correos.md) y [plan de pruebas](../edicion-espacios/plan-pruebas-envio-correos.md), que describen la configuración anterior en `.env` y requieren actualización para otros ambientes.
+- Desde el 19 de diciembre de 2026, [Procesos](./handoff-procesos.md) fija el modo de cada envío manual de materias inscritas y [planta baja](../notificaciones/handoff-planta-baja.md) según su propia casilla. Los demás emisores conservan la configuración global. Véanse [envío de correos](../edicion-espacios/envio-correos.md) y [plan de pruebas](../edicion-espacios/plan-pruebas-envio-correos.md) para la configuración anterior en `.env`.
 
 ## Validaciones pendientes
 

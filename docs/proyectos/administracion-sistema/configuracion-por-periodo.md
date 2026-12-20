@@ -14,9 +14,9 @@ El código está preparado localmente. El selector usa el indicador existente. L
 
 | Campo | Comportamiento conservado |
 | --- | --- |
-| `Configuracion.EnProduccion` | Único campo que guarda el selector. Producción (1) usa Oracle y Planeación (0) usa SQL Server para caché automática y suscripciones por materia, UAB y departamento. Para filas configuradas solo 1 activa Producción. |
+| `Configuracion.EnProduccion` | Único campo que guarda el selector. Producción (1) usa Oracle y Planeación (0) usa SQL Server para la reconstrucción de caché y suscripciones por materia, UAB y departamento. Para filas configuradas solo 1 activa Producción. |
 | `Configuracion.EnPruebas` | Se conserva sin editar. Las pruebas de correo se administran por separado. |
-| `Configuracion.SeReconstruyeCacheAutomatico` | Incluye el período en el recorrido automático de reconstrucción. El programador continúa usando las opciones de Procesos y caché. |
+| `Configuracion.SeReconstruyeCacheAutomatico` | Incluye el período en la reconstrucción automática y en la [reconstrucción manual desde Procesos](./handoff-reconstrucciones.md). El programador continúa usando las opciones de Procesos y caché. |
 | `Configuracion.MonitorearInscripciones` | Selecciona el período. Requiere procesos y monitoreo activos para consultar Oracle. |
 | `Configuracion.PeriodoCorriendo` | Selecciona el período usado por correo automático, elegibilidad de correos de espacios, fotos programadas y el inicio de la consulta de reservas Oracle. También interviene en la ventana de edición de CSI. El lector legado sigue tomando la primera fila marcada cuando hay varias. |
 | `Configuracion.EnlaceEditarEspacios` | Campo histórico conservado en Back. Se usa para inicializar permisos si falta `PERMISOS_GRUPOS_ENLACES` y en la validación heredada de CSI. La pantalla omite el campo al actualizar un período. |
