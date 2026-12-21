@@ -18,6 +18,8 @@ For implementation work, run the relevant Front/Back checks in those repositorie
 
 SIPLE Web uses PrimeNG for interactive controls and confirmation dialogs. Keep the user's draft when a confirmation is dismissed and give the cancellation action initial focus for destructive decisions. Use the same components in new features and in existing screens touched by the change.
 
+Reuse the same component with the same appearance everywhere it is used. Define its visual styles in the component or the shared design system. Screens may control layout and available space only. Never duplicate a component, override its internal styles from a parent, or introduce screen-specific visual variants. When changing a shared component, check all its usages and preserve all information and actions.
+
 Write concise Markdown with descriptive headings, short paragraphs, and lists for procedures or decisions. Keep filenames lowercase and hyphen-separated (for example, `edicion-espacio-spec-tecnico.md`). Use relative links within this repository and code formatting for API fields, environment variables, database objects, and commands. Preserve the distinction between approved requirements, proposals, observed evidence, and pending decisions; include dates when recording test results.
 
 ## Testing and Review
