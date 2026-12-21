@@ -1,6 +1,12 @@
 # Reconstruir caché y catálogos desde Procesos
 
-19 de diciembre de 2026 · Implementación local en Front y Back
+21 de diciembre de 2026 · Implementación local en Front y Back
+
+## Avance por grupos
+
+La barra de caché muestra el total de grupos de todos los periodos seleccionados. Se consultan las claves una vez por periodo antes del vaciado opcional y se reutilizan para reconstruir. La oferta y la demanda permanecen en el mensaje de etapa. El conteo de catálogos permanece en siete lecturas. Desplegar Front y Back juntos para que las unidades coincidan. La captura anterior del avance es histórica.
+
+Verificación del 21 de diciembre de 2026. En Back, `node pruebas/validate-reconstrucciones.cjs` pasó con SQL, Oracle y sockets simulados. Dos periodos con dos y un grupo sumaron tres. Se comprobó el contador antes de cada lectura y al finalizar, además de cancelación, errores, roles y ejecución automática. `node node_modules/typescript/bin/tsc --noEmit --pretty false` pasó. En Front, `npm.cmd run build` pasó con advertencias de Browserslist y CommonJS de exceljs. Pendiente observar la barra durante la siguiente ejecución real autorizada. No se inició una reconstrucción real.
 
 La pantalla de administradores en Configuración → Procesos incorpora dos acciones junto a los envíos de correo. El [contrato GraphQL](../../contratos/procesos-reconstrucciones.md) detalla los estados, permisos y límites. Las rutas HTTP que comentó el usuario en `src/routes/index.routes.ts` siguen inactivas.
 
