@@ -1,5 +1,13 @@
 # Configuración de avisos
 
+## Edición directa desde Inicio · 21 de diciembre de 2026
+
+El tema oscuro se aplica mediante las reglas comunes del editor y los botones PrimeNG. En Edge, `node .work/avisos/contraste.cjs` probó el cambio de tema a 390 y 1280 px con datos simulados. Los contrastes medidos fueron 13.56 a 1 para texto, 7.88 para el icono de negrita, 10.36 para el enlace y 9.74 para HTML y Cancelar. Se comprobó el regreso al fondo blanco del editor en tema claro.
+
+En `dashboard.component.html` y `dashboard.component.css` se añadió un lápiz solo para administradores en la esquina superior derecha de cada aviso, independiente del control del acordeón. Abre `/administracion/avisos?id=<id>`. En `avisos.component.ts` y `avisos.component.html` se seleccionan el registro y su página del catálogo. Si el id no existe se indica el problema sin abrir otro aviso. Se conserva el guard de administrador y la autorización de la API. Avisos y chat usan el mismo `EditorEnriquecidoComponent` con PrimeNG y Quill. Avisos conserva el modo HTML y su carga de imágenes.
+
+En el orquestador, `node .work/avisos/link-aot.cjs` comprobó en Edge a 1280 y 390 px la apertura del aviso simulado 21 en la segunda página, edición enriquecida, HTML, enlace, imagen y validación de longitud. Queda verificar el acceso desde Inicio en sesiones reales de administrador y usuario sin ese rol.
+
 21 de diciembre de 2026 · Implementación local en Front y Back. Despliegue pendiente.
 
 ## Alcance
