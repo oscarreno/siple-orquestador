@@ -1,5 +1,22 @@
 # Inicio y chat compartido
 
+## Adjuntos de chat por sala · 22 de diciembre de 2026
+
+### CONTRATO ACTUALIZADO
+
+- Back · Las cargas nuevas de `agregarChat` y `editarChat` se guardan en `src/public/assets/chat/{sala}/{usuario}-{nombreOriginal.ext}`. Por ejemplo, `General/ana-Plan de curso.pdf` y `General/ana-Plan de curso-2.pdf`. La escritura exclusiva evita sobrescrituras concurrentes. El consecutivo se calcula en cada sala y se coloca antes de la extensión.
+- En las carpetas nuevas, el separador `|` entre periodo y grupo se representa con un guion. Por ejemplo, la sala `P2027|ESO072D` usa la carpeta `P2027-ESO072D`. El identificador de sala en SQL y Socket.IO se conserva. Se mantiene el usuario de sesión en minúsculas y el tratamiento del nombre original. Las referencias nuevas de `Chat.Mensaje` guardan solo el nombre. El servidor determina la carpeta con la sala del mensaje y valida el prefijo del autor.
+- Front · `contenido-chat.ts` reconoce tanto `<!--adjunto:ana-nota.txt-->` como las referencias anteriores con fecha. Se conserva el orden de los adjuntos al editar. Se mantienen los campos, límites, permisos y la descarga autenticada por `GET /api/chat/archivos/:id/:indice`.
+- Compatibilidad · El Back ignora las carpetas de prueba con `~7c~`. Las descargas por sala y los consecutivos se resuelven únicamente en la carpeta con guion. Los archivos por fecha permanecen en `src/public/assets/images/chat/yy-mm-dd/`. No se migraron archivos ni datos. El servidor bloquea el acceso estático a ambas raíces y Git las excluye. Si hay un servidor estático externo, bloquear en él `/assets/chat/` y `/assets/images/chat/`. Conservar ambas carpetas entre despliegues, con escritura en la nueva.
+- Para este cambio, actualizar el Front antes de habilitar las cargas por sala en el Back. La versión anterior del Front solo reconoce referencias con fecha.
+
+### Verificación local de adjuntos
+
+- Back · Pasaron `node node_modules/typescript/bin/tsc --noEmit --pretty false` y `node -r ts-node/register pruebas/validate-html-seguro.ts` con las rutas nuevas y las dos variantes históricas. `git check-ignore src/public/assets/chat/General/ana-demo.txt src/public/assets/images/chat/26-12-22/ana-General-demo.txt` confirmó las dos exclusiones.
+- Front · Pasó `npm.cmd run build` con cero variables CSS indefinidas y avisos de Browserslist y CommonJS de `quill-delta` y `exceljs`. Pasó `git diff --check` en Front y Back.
+- Orquestador · Pasaron `node .work/adjuntos-por-sala.cjs` y `node .work/socket-seguro.cjs`. Con archivos temporales, HTTP y Socket.IO locales, identidad y SQL simulados, se comprobó que dos cargas simultáneas usan el nombre original y el sufijo `-2` aunque la carpeta de prueba contenga un homónimo. También se verificaron acentos, separación por sala y usuario, limpieza al fallar, edición y descarga de adjuntos mixtos, bloqueo estático y rechazo de un tercero en sala privada.
+- Pendiente en entorno integrado con SQL Server y sesión real. Subir dos veces el mismo archivo, recargar y descargar ambas copias y un adjunto anterior a través del servidor de despliegue.
+
 ## Formato y seguridad del contenido · 22 de diciembre de 2026
 
 ### CONTRATO ACTUALIZADO
@@ -37,7 +54,7 @@ Implementación local. Front reutiliza `EditorEnriquecidoComponent` en Avisos y 
 - Back en `system/sockets.ts`, `clases/Chat.ts`, `clases/AdjuntosChat.ts`, `system/app.ts` y `routes/archivos-chat.routes.ts`. Desplegar Back primero. Se conserva el acuse de `agregarChat`. El editor envía `editor: true` y `archivos` con nombre y datos binarios. El tiempo de espera con archivos sube a 60 segundos.
 - `editarChat` usa la identidad de la conexión y comprueba id, sala, autor y estado activo. Actualiza únicamente `Chat.Mensaje`, conserva referencias y admite nuevos adjuntos. `mensajeEditado` transmite id, sala, mensaje y esUnEmoji. En las salas privadas la difusión de altas y cambios se dirige a los participantes.
 - Todos los usuarios con sesión pueden adjuntar archivos, incluso sin texto. Límites elegidos para esta implementación de cinco por envío y 12 MiB en total. Formatos admitidos PNG, JPEG, WebP, GIF, PDF, TXT, CSV, DOC, DOCX, XLS, XLSX, PPT, PPTX, ODT, ODS, ZIP, MP3, MP4 y WebM. El HTML y las referencias internas de adjuntos comparten los 1500 caracteres de la columna actual. Sin migración.
-- Guardar en `src/public/assets/images/chat/yy-mm-dd/` del Back, hora de Ciudad de México. El nombre nuevo es `usuario-sala-nombreOriginal.ext`. Se usa el usuario de sesión en minúsculas y se conservan espacios, acentos y extensión del archivo. En una colisión se añade `-2`, `-3` y así sucesivamente antes de la extensión. La sala codifica `|` como `~7c~`. Del nombre original se descartan directorios y se sustituyen caracteres incompatibles por `_`. Se mantiene la lectura de archivos anteriores sin renombrarlos.
+- Esquema anterior, sustituido el 22 de diciembre. Se guardaba en `src/public/assets/images/chat/yy-mm-dd/` del Back, hora de Ciudad de México. El nombre era `usuario-sala-nombreOriginal.ext`. Se usa el usuario de sesión en minúsculas y se conservan espacios, acentos y extensión del archivo. En una colisión se añade `-2`, `-3` y así sucesivamente antes de la extensión. La sala codifica `|` como `~7c~`. Del nombre original se descartan directorios y se sustituyen caracteres incompatibles por `_`. Se mantiene la lectura de archivos anteriores sin renombrarlos.
 - El directorio se excluye de Git. Mantenerlo persistente y con permiso de escritura. Si hay un servidor estático externo, bloquear el acceso directo a esa carpeta. Express entrega archivos por `GET /api/chat/archivos/:id/:indice` con sesión y comprobaciones de lectura. El borrado lógico impide descargarlos y conserva los archivos en disco.
 - El evento `mensajeEditado` y el tipo GraphQL `MensajeChat` en `mensajes.schema.graphql` incluyen `editado`. Back reserva el sufijo `<!--editado-->` dentro de los 1500 caracteres y lo retira antes de entregar el texto. Se conserva la fecha original. La plantilla y estilos de `mensaje.component` muestran «editado» junto a la fecha o debajo del emoji. Los mensajes previos sin marca permanecen sin etiqueta hasta su próxima modificación.
 

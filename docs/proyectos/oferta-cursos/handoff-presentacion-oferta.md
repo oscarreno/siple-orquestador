@@ -14,6 +14,16 @@ Profesor y Mensajes usan franjas similares a Horario/Espacio. Se mantienen el ex
 - `git -c safe.directory=C:/SIPLE/siple-front diff --check` no detectó errores de espacios. Git avisó sobre la conversión de LF a CRLF. `git -c safe.directory=C:/SIPLE/siple-front status --short` mostró 21 archivos modificados y la nueva hoja compartida.
 - Mediante `node` se compararon las plantillas con la copia anterior. Se conservaron las claves de columna, los componentes de celda, los datos y 28 enlaces de eventos en cada reporte. Se comprobó que ambas páginas cargan la misma hoja y que sus CSS locales no sobrescriben las celdas. La comparación es estática.
 
+## Plantilla de cada sesión · 22 de diciembre de 2026
+
+El componente compartido `table-horario` calcula la clave con `numDiaSemana`, `horaInicio` y `horaFin` según el [catálogo de plantillas](../../plantillas.md) y su implementación en `src/app/models/plantillas-canonicas.ts`. El valor guardado en `GrupoHorario.plantilla` puede tener claves en desuso como `06A` o `11B`. Se conserva ese dato en origen y se muestra la clave actual antes del día y la hora, por ejemplo, «Por asignar **D1** Lu 9-11» y «Por asignar **D2** Mi 9-11». La fila incluye la misma clave en su nombre accesible. Se omite si el intervalo queda fuera del catálogo o el horario está oculto. Se reconoce también la sesión completa LN del sábado de 16 a 20.
+
+- En Front, `rg -n '<table-horario\b' src/app -g '*.html' --max-columns 140` confirmó los cuatro usos en Oferta, Grupos por materia, Grupos del plan y la ficha de grupo.
+- En Orquestador, `node C:/SIPLE/siple-orquestador/.work/probar-horario-canonico.cjs` ejecutó una prueba temporal en Edge con el componente aislado, una entrada adaptada para Angular JIT y datos ficticios. Se verificaron A1, B1, C1, A2, B2, C2, D1 y D2, sesiones en línea y fuera de catálogo, las etiquetas accesibles y la selección con Enter. En ambos temas, a 146, 165 y 205 px las dos filas de «Por asignar» caben en una línea cada una. A 110 px la clave y la hora bajan juntas. No hubo desbordamiento horizontal.
+- En Front, `npm.cmd test -- --watch=false --browsers=ChromeHeadless --include=src/app/components/table/horario/horario.component.spec.ts` falló antes de ejecutar las pruebas por la importación de `zone.js/dist/zone-testing` y errores de tipos en temporizadores de servicios. Repetir al corregir el entorno de Karma. En Orquestador, `node C:/SIPLE/siple-orquestador/.work/spec-horario.cjs` compiló el componente y su prueba con Angular en un entorno temporal con servicio simulado. Pasaron los dos casos de Jasmine en Edge.
+- En Front, `npm.cmd run build` terminó con salida 0 y sin variables CSS indefinidas en 502 archivos. Se emitieron avisos de navegadores sin soporte y de CommonJS en `exceljs` y `quill-delta`.
+- En Front, `git diff --check` pasó con avisos de conversión de LF a CRLF y `git status --short` mostró el TypeScript, HTML, CSS y la nueva prueba de `HorarioComponent`.
+
 ## Validación manual pendiente
 
 Comparar el mismo grupo en Oferta, Grupos por materia y la ficha de grupo en ambos temas. Revisar filtros y foco al estrechar columnas. Probar varios profesores, fotos ausentes y mensajes largos de distintos tipos. Comprobar las fichas de reserva y UAB, el espacio de Horario y Cupos en Planeación y los distintivos de observación y deshabilitación.
