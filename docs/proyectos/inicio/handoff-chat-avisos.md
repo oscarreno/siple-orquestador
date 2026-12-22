@@ -1,5 +1,33 @@
 # Inicio y chat compartido
 
+## Formato y seguridad del contenido · 22 de diciembre de 2026
+
+### CONTRATO ACTUALIZADO
+
+**Todos los usuarios del chat pueden usar los formatos del editor.** La misma validación se aplica a todos los roles, incluido `Administrador`. El permiso para publicar Avisos sigue siendo independiente.
+
+Implementación local. Desplegar primero el Back con `parse5` y después el Front con `dompurify`. Se conservan los campos, tipos, fechas, paginación y acuses existentes. Sin migración de datos.
+
+- Chat · `agregarChat` y `editarChat` usan la identidad de la conexión. Se admiten H2, negrita, cursiva, subrayado, tachado, listas numeradas y con viñetas, citas, enlaces y texto sin formato. Los envíos temporales y sin la marca `editor` pasan por el mismo filtro. Se conservan adjuntos, emojis, Ctrl+Enter y recuperación del borrador.
+- Historial · `getChat` responde al socket solicitante. También se filtran `mensajesChat` y `mensajeChat` de GraphQL. Los formatos válidos se conservan con independencia del rol del autor. Se separan las referencias de adjuntos y la marca de edición. `eliminarChat` valida la autoría y genera el evento desde el registro. Las reacciones usan parámetros SQL.
+- Avisos · La escritura REST sigue reservada a `Administrador`. Se filtran título y contenido al guardar, listar, previsualizar y mostrar en Inicio. Se admiten imágenes locales de Avisos. Los símbolos fuera de Latin-1 se guardan como entidades para respetar las columnas `varchar`.
+- El Back analiza el HTML, limita el árbol a 16 niveles y 600 nodos y serializa únicamente el contenido permitido. Valida el anidamiento de listas y bloques de chat. Bloquea estilos, clases, identificadores, eventos, contenido ejecutable y recursos externos incrustados. Los enlaces admiten los protocolos de Quill `http`, `https`, `mailto`, `tel` y `sms`. El Front filtra antes de mostrar, editar y copiar. Los emoticonos se sustituyen en nodos de texto. Los formatos históricos ajenos a la lista permitida pueden perder su apariencia.
+
+### Verificación local
+
+- Back · Pasaron `node node_modules/typescript/bin/tsc --noEmit --pretty false` y `node -r ts-node/register/transpile-only pruebas/validate-html-seguro.ts` con formatos compartidos, texto literal, enlaces, anidamiento, normalización de HTML incompleto, historial y adjuntos.
+- Front · `npm.cmd run build` pasó con cero variables CSS indefinidas y avisos de Browserslist y CommonJS de `quill-delta` y `exceljs`. Pasó `git diff --check` en ambos repositorios.
+- Orquestador · Pasaron `node .work/socket-seguro.cjs` y `node .work/comprobar-html.cjs` con identidad y SQL simulados. Profesor, DSE y Administrador pudieron enviar y editar con formato. Se rechazaron atributos no permitidos incluso en envíos temporales. Se comprobaron acuses, adjuntos, historial, borrado propio y rechazo ajeno, parámetros de reacciones, imágenes WebP y entidades.
+- Orquestador · Pasaron `node ../siple-front/node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p .work/avisos/ts-editor.json` y `node .work/avisos/chat-seguro.cjs`. En Edge a 480 px con el editor aislado y servicio simulado se probaron pegado y envío de los formatos de Quill, enlaces, texto literal, vista previa, Ctrl+Enter, edición, cancelación, fallo y recuperación del borrador. Los scripts de `.work/` son temporales.
+- Pendiente en pruebas integradas con SQL Server y dos sesiones reales. Enviar y editar mensajes con formato, recargar el historial y revisar los avisos históricos antes de publicar.
+
+## H2 de los mensajes de chat · 22 de diciembre de 2026
+
+En Front, `src/styles/_primeng-overrides.scss` limita el ajuste a `chat-mensaje .mensajeTexto h2`. El encabezado pasa de `2rem` a `1.2rem` (60 %). El editor compartido y Avisos conservan sus estilos.
+
+- Front · `npm.cmd run build` y `git diff --check` pasaron. Cero variables CSS indefinidas. Avisos de Browserslist y CommonJS en `quill-delta` y `exceljs`.
+- Orquestador · `node .work/chat-h2.cjs` (prueba temporal en Edge con HTML aislado y CSS compilado) comprobó el tema claro a 390 px y el oscuro a 1024 px. El H2 pasó de 28 a 16.8 px sin desbordamiento. El párrafo mantuvo 14.7 px y el H2 de Avisos, 28 px.
+
 ## Editor de chat y adjuntos · 21 de diciembre de 2026
 
 Implementación local. Front reutiliza `EditorEnriquecidoComponent` en Avisos y en todos los usos de `ChatComponent`. Se actualizaron `components.module.ts`, los componentes de chat y mensaje, `chat.service.ts` y `copiar-imagen.ts`. Se añadieron `contenido-chat.ts` y `adjunto-chat.component.ts`. Las citas muestran texto o nombres de archivo. El lápiz del menú aparece en mensajes propios activos, incluidos emojis. Al cancelar o guardar una edición se recuperan el borrador, los adjuntos pendientes y la respuesta anterior.
