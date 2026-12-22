@@ -24,6 +24,20 @@ El componente compartido `table-horario` calcula la clave con `numDiaSemana`, `h
 - En Front, `npm.cmd run build` terminó con salida 0 y sin variables CSS indefinidas en 502 archivos. Se emitieron avisos de navegadores sin soporte y de CommonJS en `exceljs` y `quill-delta`.
 - En Front, `git diff --check` pasó con avisos de conversión de LF a CRLF y `git status --short` mostró el TypeScript, HTML, CSS y la nueva prueba de `HorarioComponent`.
 
+## Anchos predeterminados · 22 de diciembre de 2026
+
+Se adoptaron los 31 anchos de columna guardados para la cuenta de referencia en `UsuarioPreferencias`. La consulta fue de solo lectura. Los valores quedaron en el Front y cada preferencia personal sigue teniendo prioridad. Los cambios futuros en la cuenta de referencia no se propagan.
+
+- Oferta y Grupos por materia comparten las definiciones de `report-table-columns.ts`. Se aplicaron 16 preferencias en Oferta y 15 de ellas en Grupos por materia, que excluye Demanda. Sin preferencias de referencia para Revisado y Tipo, se conservaron 50 y 90 px respectivamente.
+- Grupos del plan usa siete valores para Materias y ocho para Grupos. Se mantiene el ajuste proporcional al ancho del panel y los mínimos por columna.
+- Se sincronizaron las variables iniciales de `reporte-grupos.css` y `grupos-plan.component.css` con las definiciones de TypeScript.
+
+### Verificación
+
+- En Orquestador, `node C:/SIPLE/siple-orquestador/.work/verificar-anchos-tablas.cjs` comparó los 31 campos con el resultado de la consulta. Se comprobaron las 50 columnas de las cuatro tablas, sus variables CSS, la carga sin preferencias y la prioridad de anchos personalizados con un servicio de usuario simulado. El ajuste de Planeación mantuvo las medidas originales con paneles de 674 y 1103 px.
+- En Front, `npm.cmd run build` terminó con salida 0 y sin variables CSS indefinidas. Persisten avisos de navegadores sin soporte y de CommonJS en `exceljs` y `quill-delta`. `git diff --check` pasó con avisos de LF a CRLF. `git status --short` mostró seis archivos de tablas y el cambio previo de Horario.
+- Queda pendiente comparar en una sesión real una cuenta sin preferencias con otra que ya tenga anchos personalizados.
+
 ## Validación manual pendiente
 
 Comparar el mismo grupo en Oferta, Grupos por materia y la ficha de grupo en ambos temas. Revisar filtros y foco al estrechar columnas. Probar varios profesores, fotos ausentes y mensajes largos de distintos tipos. Comprobar las fichas de reserva y UAB, el espacio de Horario y Cupos en Planeación y los distintivos de observación y deshabilitación.
